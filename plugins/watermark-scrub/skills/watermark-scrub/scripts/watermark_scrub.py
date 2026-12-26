@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -23,17 +25,93 @@ REMOVE = {
 SPACES = {
     "\u202f": "NARROW NO-BREAK SPACE",
     "\u00a0": "NO-BREAK SPACE",
+    "\u2002": "EN SPACE",
+    "\u2003": "EM SPACE",
+    "\u2004": "THREE-PER-EM SPACE",
+    "\u2005": "FOUR-PER-EM SPACE",
+    "\u2006": "SIX-PER-EM SPACE",
+    "\u2007": "FIGURE SPACE",
+    "\u2008": "PUNCTUATION SPACE",
+    "\u2009": "THIN SPACE",
+    "\u200a": "HAIR SPACE",
 }
+NO_BREAK = {"\u00a0", "\u202f"}
+DIRECTION = {
+    "\u200e": "LEFT-TO-RIGHT MARK",
+    "\u200f": "RIGHT-TO-LEFT MARK",
+    "\u202a": "LEFT-TO-RIGHT EMBEDDING",
+    "\u202b": "RIGHT-TO-LEFT EMBEDDING",
+    "\u202c": "POP DIRECTIONAL FORMATTING",
+    "\u202d": "LEFT-TO-RIGHT OVERRIDE",
+    "\u202e": "RIGHT-TO-LEFT OVERRIDE",
+    "\u2066": "LEFT-TO-RIGHT ISOLATE",
+    "\u2067": "RIGHT-TO-LEFT ISOLATE",
+    "\u2068": "FIRST STRONG ISOLATE",
+    "\u2069": "POP DIRECTIONAL ISOLATE",
+}
+EMBEDDING_OPENERS = set("\u202a\u202b\u202d\u202e")
+ISOLATE_OPENERS = set("\u2066\u2067\u2068")
+TAGS = {chr(code): "TAG CHARACTER" for code in range(0xE0000, 0xE0080)}
 JOINERS = {
     "\u200d": "ZERO WIDTH JOINER",
     "\u200c": "ZERO WIDTH NON-JOINER",
 }
-NAMES = {**REMOVE, **SPACES, **JOINERS}
+NAMES = {**REMOVE, **SPACES, **JOINERS, **DIRECTION, **TAGS}
 ZERO_WIDTH = REMOVE.keys() | JOINERS.keys()
 
 # French sets a no-break space before these marks and after an opening guillemet.
 FRENCH_BEFORE = set(";:!?%\u00bb\u20ac")
 FRENCH_AFTER = "\u00ab"
+
+
+# England, Scotland and Wales: the emoji flags that are spelled with tag characters.
+FLAG_RE = re.compile(
+    "\U0001f3f4(?:%s)\U000e007f"
+    % "|".join(
+        "".join(chr(0xE0000 + ord(letter)) for letter in code)
+        for code in ("gbeng", "gbsct", "gbwls")
+    )
+)
+
+
+def is_rtl(char: str) -> bool:
+    return char != "" and unicodedata.bidirectional(char) in ("R", "AL")
+
+
+def touches_rtl(text: str, index: int) -> bool:
+    """Check the base character before a direction mark and the one after it."""
+    before = index - 1
+    while before > 0 and unicodedata.category(text[before]).startswith("M"):
+        before -= 1
+    return (before >= 0 and is_rtl(text[before])) or is_rtl(text[index + 1 : index + 2])
+
+
+def meaningful_positions(text: str) -> set[int]:
+    """Find direction marks next to right-to-left text, and tags in emoji flags."""
+    keep: set[int] = set()
+    for flag in FLAG_RE.finditer(text):
+        keep.update(range(flag.start() + 1, flag.end()))
+
+    embeddings: list[int] = []
+    isolates: list[int] = []
+    for index, char in enumerate(text):
+        if char not in DIRECTION:
+            continue
+        if touches_rtl(text, index):
+            keep.add(index)
+        opener = None
+        if char in EMBEDDING_OPENERS:
+            embeddings.append(index)
+        elif char in ISOLATE_OPENERS:
+            isolates.append(index)
+        elif char == "\u202c" and embeddings:
+            opener = embeddings.pop()
+        elif char == "\u2069" and isolates:
+            opener = isolates.pop()
+        # Removing half of a pair would change the direction of the text after it.
+        if opener is not None and (opener in keep or index in keep):
+            keep.update((opener, index))
+    return keep
 
 
 def neighbor(text: str, index: int, step: int) -> str:
@@ -50,11 +128,13 @@ def is_ascii_alnum(char: str) -> bool:
     return char.isascii() and char.isalnum()
 
 
-def replacement(text: str, index: int, locale: str) -> str | None:
+def replacement(text: str, index: int, locale: str, keep: set[int]) -> str | None:
     """Return the replacement for a tracked character, or None to keep it."""
     char = text[index]
     if char in REMOVE:
         return ""
+    if char in DIRECTION or char in TAGS:
+        return None if index in keep else ""
 
     previous = neighbor(text, index, -1)
     following = neighbor(text, index, 1)
@@ -65,7 +145,7 @@ def replacement(text: str, index: int, locale: str) -> str | None:
             return ""
         return None
 
-    if locale == "fr" and (
+    if locale == "fr" and char in NO_BREAK and (
         following in FRENCH_BEFORE
         or previous == FRENCH_AFTER
         or previous.isdigit()
@@ -81,10 +161,11 @@ def scrub(text: str, locale: str = "en") -> dict:
     findings: list[dict] = []
     preserved: Counter[str] = Counter()
     line, column = 1, 1
+    keep = meaningful_positions(text)
 
     for index, char in enumerate(text):
         if char in NAMES:
-            new = replacement(text, index, language)
+            new = replacement(text, index, language, keep)
             if new is None:
                 preserved[char] += 1
                 output.append(char)

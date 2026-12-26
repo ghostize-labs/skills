@@ -1,26 +1,38 @@
 {
   "name": "@ghostize/mcp",
-  "version": "0.1.0",
-  "description": "MCP server for checking writing rhythm, comparing facts between drafts, and removing invisible Unicode. Runs locally unless an API key is set.",
+  "version": "0.2.0",
+  "mcpName": "com.ghostize/mcp",
+  "description": "Local MCP server that compares facts after edits, removes hidden Unicode, and lints APA, IEEE, Chicago and CSE references. No network calls.",
   "type": "module",
+  "license": "MIT",
+  "author": "Ghostize (https://ghostize.com)",
   "homepage": "https://ghostize.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghostize-labs/skills.git",
+    "directory": "packages/ghostize-mcp"
+  },
+  "bugs": "https://github.com/ghostize-labs/skills/issues",
   "bin": {
-    "ghostize-mcp": "./dist/index.js"
+    "ghostize-mcp": "dist/index.js"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/index.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && npm run build && node --test test/*.test.mjs",
     "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
     "typescript": "^5.6.0"
   },
   "publishConfig": {
@@ -29,8 +41,10 @@
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "writing",
+    "citations",
+    "references",
     "unicode",
+    "fact-checking",
     "editing"
   ]
 }

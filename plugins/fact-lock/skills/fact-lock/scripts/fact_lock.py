@@ -153,6 +153,15 @@ PERCENT_RE = re.compile(
     rf"{SIGN}(?:(?P<low>{AMOUNT})\s?(?:{DASH}|to)\s?)?(?P<amount>{AMOUNT})\s?"
     rf"(?P<unit>%|(?i:percentage\s+points?\b|percent\b|per\s+cent\b|pp\b))"
 )
+# Case matters here: "MB" and "Mb", or "mg" and "Mg", are different units.
+UNITS = (
+    r"(?:km/h|m/s|kg|mg|[\u00b5\u03bc]g|mcg|ng|g|km|cm|mm|nm|[\u00b5\u03bc]m|m|mL|ml|dL|L|"
+    r"mmHg|kPa|kHz|MHz|GHz|Hz|kWh|MWh|GWh|TWh|kW|MW|GW|W|V|kcal|kJ|MJ|ppm|ppb|mph|"
+    r"ms|KB|MB|GB|TB|h|\u00b0\s?[CF])"
+)
+MEASURE_RE = re.compile(
+    rf"{SIGN}(?P<amount>{AMOUNT})[\s-]?(?P<unit>{UNITS})(?![^\W_])"
+)
 NUMBER_RE = re.compile(
     rf"(?P<version>\d+(?:\.\d+){{2,}})|{SIGN}(?P<amount>{AMOUNT}){NUMBER_MAGNITUDE}"
 )
@@ -326,9 +335,8 @@ def extract_citations(text: str) -> tuple[list[str], str]:
 
 
 def signed_amount(match: re.Match[str]) -> str:
-    amount = canonical_number(
-        match.group("amount"), match.group("word") or match.group("letter")
-    )
+    parts = match.groupdict()
+    amount = canonical_number(parts["amount"], parts.get("word") or parts.get("letter"))
     return ("-" if match.group("sign") else "") + amount
 
 
@@ -347,6 +355,11 @@ def percentage(match: re.Match[str]) -> list[str]:
     return values
 
 
+def measure(match: re.Match[str]) -> list[str]:
+    unit = re.sub(r"\s", "", match.group("unit")).replace("\u00b5", "\u03bc")
+    return [f"{signed_amount(match)} {unit}"]
+
+
 def plain_number(match: re.Match[str]) -> list[str]:
     return [match.group("version") or signed_amount(match)]
 
@@ -360,6 +373,7 @@ def extract_facts(text: str) -> dict[str, Counter[str]]:
     before, text = consume(text, CURRENCY_BEFORE_RE, money)
     after, text = consume(text, CURRENCY_AFTER_RE, money)
     percentages, text = consume(text, PERCENT_RE, percentage)
+    measures, text = consume(text, MEASURE_RE, measure)
     numbers, _ = consume(text, NUMBER_RE, plain_number)
     return {
         "links": Counter(links),
@@ -368,7 +382,7 @@ def extract_facts(text: str) -> dict[str, Counter[str]]:
         "citations": Counter(citations),
         "currencies": Counter(before + after),
         "percentages": Counter(percentages),
-        "numbers": Counter(numbers),
+        "numbers": Counter(measures + numbers),
     }
 
 

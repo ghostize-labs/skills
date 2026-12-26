@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   skills:
-    name: Skills (Python ${{ matrix.python-version }})
+    name: Skills and Python parity (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -23,44 +23,62 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Validate JSON manifests
+      - name: Compile scripts
+        run: python3 -m compileall -q skills scripts
+
+      - name: Run skill unit tests
         run: |
-          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
-          for manifest in plugins/*/.claude-plugin/plugin.json; do
-            python3 -m json.tool "$manifest" > /dev/null
+          for skill in fact-lock watermark-scrub; do
+            python3 -m unittest discover -s "skills/$skill/tests" -v
           done
 
-      - name: Compile scripts
-        run: python3 -m compileall -q plugins
-
-      - name: Run unit tests
-        run: |
-          while IFS= read -r dir; do
-            echo "Testing $dir"
-            python3 -m unittest discover -s "$dir" -v
-          done < <(find plugins -type d -name tests | sort)
+      - name: Run shared parity cases
+        run: python3 scripts/test_parity.py -v
 
       - name: Smoke test ghostize-lint
         run: |
           printf 'Rain fell. We waited under the old bridge until the river went quiet.\n' \
-            | python3 plugins/ghostize-lint/skills/ghostize-lint/scripts/ghostize_lint.py - --json
+            | python3 skills/ghostize-lint/scripts/ghostize_lint.py - --json
 
-  mcp:
-    name: MCP server
+      - name: Build the OpenAI plugin bundle
+        run: python3 scripts/build_openai_plugin.py
+
+  release-consistency:
+    name: Mirrors, versions and manifests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/ghostize-mcp
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: packages/ghostize-mcp/package-lock.json
 
-      - run: npm ci && npm run build
+      - run: node scripts/sync-skills.mjs --check
+      - run: node --test scripts/check-release.mjs
+      - run: node --test skills/citation-lint/tests/citation_lint.test.mjs
+
+  packages:
+    name: ${{ matrix.package }} (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ghostize-mcp, ghostize-cli]
+        node-version: ["20", "22"]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: packages/${{ matrix.package }}/package-lock.json
+
+      - run: npm ci
+      - run: npm test
 
   detector-adapter:
     name: Detector Adapter (@ghostize/detector-adapter)

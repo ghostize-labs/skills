@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.ghostize/mcp",
+  "title": "Ghostize Text Integrity",
+  "description": "Compare facts after edits, remove hidden Unicode, and lint APA, IEEE, Chicago and CSE references.",
+  "version": "0.2.0",
+  "websiteUrl": "https://ghostize.com/developers",
+  "repository": {
+    "url": "https://github.com/ghostize-labs/skills",
+    "source": "github",
+    "subfolder": "packages/ghostize-mcp"
+  },
+  "icons": [
+    {
+      "src": "https://ghostize.com/brand/ghostize-logo-1024.png",
+      "mimeType": "image/png",
+      "sizes": ["1024x1024"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@ghostize/mcp",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ghostize.com/mcp"
+    }
+  ]
+}

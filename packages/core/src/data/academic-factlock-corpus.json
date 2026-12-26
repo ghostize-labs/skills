@@ -1,0 +1,380 @@
+[
+  {
+    "id": "syn-clin-01",
+    "field": "clinical medicine",
+    "text": "We randomized 412 adults to a 24-week exercise program or usual care. Relapse fell by 31% in the exercise group (p < 0.001), consistent with earlier work \\cite{smith2024}. Site staff noted that \"adherence fell after week 12\", and the effect remained after adjustment for baseline severity.",
+    "lockedFacts": [
+      "412",
+      "24",
+      "31%",
+      "p < 0.001",
+      "\\cite{smith2024}",
+      "\"adherence fell after week 12\""
+    ]
+  },
+  {
+    "id": "syn-clin-02",
+    "field": "clinical medicine",
+    "text": "The cohort included 1,286 patients followed for a median of 5.2 years. Hospital readmission was less common after the discharge call (hazard ratio 0.78, 95% CI 0.66 to 0.92), although the authors warned that \"residual confounding cannot be excluded\" \\cite{ortega2021}.",
+    "lockedFacts": [
+      "1,286",
+      "5.2",
+      "0.78",
+      "95%",
+      "0.66",
+      "0.92",
+      "\"residual confounding cannot be excluded\"",
+      "\\cite{ortega2021}"
+    ]
+  },
+  {
+    "id": "syn-clin-03",
+    "field": "clinical medicine",
+    "text": "Mean systolic pressure declined from 148 mmHg to 136 mmHg after 16 weeks. The difference from placebo was 7.4 mmHg (p = 0.003), and 9 participants stopped treatment because of dizziness \\cite{lindholm2020}.",
+    "lockedFacts": [
+      "148",
+      "136",
+      "16",
+      "7.4",
+      "p = 0.003",
+      "9",
+      "\\cite{lindholm2020}"
+    ]
+  },
+  {
+    "id": "syn-clin-04",
+    "field": "clinical medicine",
+    "text": "Among 640 screened infants, 38 met the case definition and 602 served as controls. Sensitivity reached 92.1% at the chosen threshold, while specificity was 87.5% in the validation sample \\cite{adeyemi2022}.",
+    "lockedFacts": [
+      "640",
+      "38",
+      "602",
+      "92.1%",
+      "87.5%",
+      "\\cite{adeyemi2022}"
+    ]
+  },
+  {
+    "id": "syn-clin-05",
+    "field": "clinical medicine",
+    "text": "Pain scores were recorded at 0, 6, and 24 hours after surgery. The median fell from 7 to 3 in the nerve block group (p = 0.012), and nurses described the protocol as \"simple to repeat between shifts\" \\cite{marsh2019}.",
+    "lockedFacts": [
+      "0",
+      "6",
+      "24",
+      "7",
+      "3",
+      "p = 0.012",
+      "\"simple to repeat between shifts\"",
+      "\\cite{marsh2019}"
+    ]
+  },
+  {
+    "id": "syn-clim-01",
+    "field": "climate science",
+    "text": "Daily records from 84 stations were homogenized for the period 1961 to 2020. The regional mean warmed by 0.21 °C per decade (p < 0.01), with the largest change during winter nights \\cite{haugen2021}.",
+    "lockedFacts": [
+      "84",
+      "1961",
+      "2020",
+      "0.21",
+      "p < 0.01",
+      "\\cite{haugen2021}"
+    ]
+  },
+  {
+    "id": "syn-clim-02",
+    "field": "climate science",
+    "text": "We compared 12 model runs with observed rainfall at 0.25 degree resolution. The ensemble underestimated the wettest days by 14%, a bias the original report called \"persistent over steep terrain\" \\cite{qureshi2020}.",
+    "lockedFacts": [
+      "12",
+      "0.25",
+      "14%",
+      "\"persistent over steep terrain\"",
+      "\\cite{qureshi2020}"
+    ]
+  },
+  {
+    "id": "syn-clim-03",
+    "field": "climate science",
+    "text": "Sediment core B7 extends to a depth of 6.4 m and contains 3 ash layers. Radiocarbon ages place the lowest layer at $8{,}200 \\pm 90$ years before present \\cite{petrov2018}.",
+    "lockedFacts": [
+      "6.4",
+      "3",
+      "$8{,}200 \\pm 90$",
+      "\\cite{petrov2018}"
+    ]
+  },
+  {
+    "id": "syn-clim-04",
+    "field": "climate science",
+    "text": "Tide gauge data were corrected for vertical land motion of 1.3 mm per year. After correction, sea level rose by 3.1 mm per year between 1993 and 2019, with a standard error of 0.4 mm \\cite{nakamura2022}.",
+    "lockedFacts": [
+      "1.3",
+      "3.1",
+      "1993",
+      "2019",
+      "0.4",
+      "\\cite{nakamura2022}"
+    ]
+  },
+  {
+    "id": "syn-clim-05",
+    "field": "climate science",
+    "text": "Soil moisture explained 46% of the variance in late-summer heat across 27 basins. The coefficient remained negative when drought years were removed ($\\beta = -0.38$, p = 0.004) \\cite{alvarez2023}.",
+    "lockedFacts": [
+      "46%",
+      "27",
+      "$\\beta = -0.38$",
+      "p = 0.004",
+      "\\cite{alvarez2023}"
+    ]
+  },
+  {
+    "id": "syn-econ-01",
+    "field": "economics",
+    "text": "The panel covers 3,140 firms observed between 2005 and 2018. A 10% increase in energy prices was associated with a 1.7% fall in output (p = 0.021), and the estimate was smaller for exporters \\cite{keller2020}.",
+    "lockedFacts": [
+      "3,140",
+      "2005",
+      "2018",
+      "10%",
+      "1.7%",
+      "p = 0.021",
+      "\\cite{keller2020}"
+    ]
+  },
+  {
+    "id": "syn-econ-02",
+    "field": "economics",
+    "text": "Households in the treatment villages received a transfer of 45 dollars per month. Food spending rose by 12.6% after 18 months, while recorded labor hours changed by less than 1% \\cite{okafor2021}.",
+    "lockedFacts": [
+      "45",
+      "12.6%",
+      "18",
+      "1%",
+      "\\cite{okafor2021}"
+    ]
+  },
+  {
+    "id": "syn-econ-03",
+    "field": "economics",
+    "text": "We estimate $\\log(w_{it}) = \\alpha_i + \\beta S_{it} + \\epsilon_{it}$ using 22,480 worker-years. An added year of schooling corresponds to 6.3% higher earnings, with standard errors clustered by region \\cite{brandt2019}.",
+    "lockedFacts": [
+      "$\\log(w_{it}) = \\alpha_i + \\beta S_{it} + \\epsilon_{it}$",
+      "22,480",
+      "6.3%",
+      "\\cite{brandt2019}"
+    ]
+  },
+  {
+    "id": "syn-econ-04",
+    "field": "economics",
+    "text": "The survey asked 958 shop owners about price changes during the previous 12 months. Only 27% reported monthly adjustments, and one respondent wrote that \"customers remember the old number\" \\cite{silva2022}.",
+    "lockedFacts": [
+      "958",
+      "12",
+      "27%",
+      "\"customers remember the old number\"",
+      "\\cite{silva2022}"
+    ]
+  },
+  {
+    "id": "syn-econ-05",
+    "field": "economics",
+    "text": "Bank branches closed in 61 of 212 sampled counties. New business loans fell by 8.9% within 2 years (p = 0.008), with no matching decline in counties that retained a branch \\cite{whitcomb2023}.",
+    "lockedFacts": [
+      "61",
+      "212",
+      "8.9%",
+      "2",
+      "p = 0.008",
+      "\\cite{whitcomb2023}"
+    ]
+  },
+  {
+    "id": "syn-ml-01",
+    "field": "machine learning",
+    "text": "The classifier was trained on 48,000 labeled images and tested on 6,000 held-out images. Accuracy rose from 81.4% to 84.9% after label correction, averaged across 5 random seeds \\cite{chen2022}.",
+    "lockedFacts": [
+      "48,000",
+      "6,000",
+      "81.4%",
+      "84.9%",
+      "5",
+      "\\cite{chen2022}"
+    ]
+  },
+  {
+    "id": "syn-ml-02",
+    "field": "machine learning",
+    "text": "We minimize $\\mathcal{L}(\\theta) = \\frac{1}{n}\\sum_{i=1}^{n}\\ell_i(\\theta)$ with a batch size of 128. Training stopped after 40 epochs because validation loss had not improved for 6 consecutive epochs \\cite{rao2021}.",
+    "lockedFacts": [
+      "$\\mathcal{L}(\\theta) = \\frac{1}{n}\\sum_{i=1}^{n}\\ell_i(\\theta)$",
+      "128",
+      "40",
+      "6",
+      "\\cite{rao2021}"
+    ]
+  },
+  {
+    "id": "syn-ml-03",
+    "field": "machine learning",
+    "text": "Removing duplicate records reduced the training set by 17.2%. Test error changed by only 0.3 percentage points, which the authors described as \"within seed variation\" across 10 runs \\cite{fischer2023}.",
+    "lockedFacts": [
+      "17.2%",
+      "0.3",
+      "\"within seed variation\"",
+      "10",
+      "\\cite{fischer2023}"
+    ]
+  },
+  {
+    "id": "syn-ml-04",
+    "field": "machine learning",
+    "text": "The retrieval system indexed 2.4 million passages and returned the top 20 for each query. Median response time was 86 ms, and recall reached 0.73 on the public evaluation split \\cite{ibrahim2022}.",
+    "lockedFacts": [
+      "2.4",
+      "20",
+      "86",
+      "0.73",
+      "\\cite{ibrahim2022}"
+    ]
+  },
+  {
+    "id": "syn-ml-05",
+    "field": "machine learning",
+    "text": "Calibration error declined from 0.094 to 0.041 after temperature scaling. The fitted temperature was $T = 1.62$, chosen with 2,500 validation examples that were excluded from the final test \\cite{novak2020}.",
+    "lockedFacts": [
+      "0.094",
+      "0.041",
+      "$T = 1.62$",
+      "2,500",
+      "\\cite{novak2020}"
+    ]
+  },
+  {
+    "id": "syn-hist-01",
+    "field": "history",
+    "text": "The Great Fire of London began on 2 September 1666 and destroyed about 13,200 houses. Contemporary parish records also document the loss of 87 churches, which shaped later rebuilding plans \\cite{londonfire}.",
+    "lockedFacts": [
+      "2 September 1666",
+      "13,200",
+      "87",
+      "\\cite{londonfire}"
+    ]
+  },
+  {
+    "id": "syn-hist-02",
+    "field": "history",
+    "text": "The Erie Canal opened on 26 October 1825 after 8 years of construction. Its original route ran for 363 miles and used 83 locks, connecting the Hudson River with Lake Erie \\cite{eriecanal}.",
+    "lockedFacts": [
+      "26 October 1825",
+      "8",
+      "363",
+      "83",
+      "\\cite{eriecanal}"
+    ]
+  },
+  {
+    "id": "syn-hist-03",
+    "field": "history",
+    "text": "Abraham Lincoln delivered the Gettysburg Address on 19 November 1863. Its opening phrase, \"Four score and seven years ago\", counts back 87 years to the Declaration of Independence in 1776 \\cite{gettysburg}.",
+    "lockedFacts": [
+      "19 November 1863",
+      "\"Four score and seven years ago\"",
+      "87",
+      "1776",
+      "\\cite{gettysburg}"
+    ]
+  },
+  {
+    "id": "syn-hist-04",
+    "field": "history",
+    "text": "William I ordered the Domesday survey at Christmas 1085, and its main results were assembled in 1086. Historians use the 2 surviving volumes to study landholding, taxation, and local population \\cite{domesday}.",
+    "lockedFacts": [
+      "1085",
+      "1086",
+      "2",
+      "\\cite{domesday}"
+    ]
+  },
+  {
+    "id": "syn-hist-05",
+    "field": "history",
+    "text": "Apollo 11 landed on the Moon on 20 July 1969 with 2 astronauts aboard the lunar module. The crew returned 21.55 kg of lunar material, and the mission ended on 24 July 1969 \\cite{apollo11}.",
+    "lockedFacts": [
+      "11",
+      "20 July 1969",
+      "2",
+      "21.55",
+      "24 July 1969",
+      "\\cite{apollo11}"
+    ]
+  },
+  {
+    "id": "syn-bio-01",
+    "field": "biology",
+    "text": "We sequenced 96 isolates collected from 14 ponds. Allelic richness was higher in connected ponds (p = 0.017), while the most isolated population carried 5 private alleles \\cite{moreau2021}.",
+    "lockedFacts": [
+      "96",
+      "14",
+      "p = 0.017",
+      "5",
+      "\\cite{moreau2021}"
+    ]
+  },
+  {
+    "id": "syn-bio-02",
+    "field": "biology",
+    "text": "Seedlings were grown at 18 °C, 22 °C, and 26 °C for 30 days. Root mass peaked at 22 °C and was 19% lower in the warmest chamber (p = 0.006) \\cite{tanaka2020}.",
+    "lockedFacts": [
+      "18",
+      "22",
+      "26",
+      "30",
+      "19%",
+      "p = 0.006",
+      "\\cite{tanaka2020}"
+    ]
+  },
+  {
+    "id": "syn-bio-03",
+    "field": "biology",
+    "text": "Camera traps recorded 1,204 independent visits over 210 nights. Foxes accounted for 34% of visits, and field notes described activity near the stream as \"highest before sunrise\" \\cite{byrne2019}.",
+    "lockedFacts": [
+      "1,204",
+      "210",
+      "34%",
+      "\"highest before sunrise\"",
+      "\\cite{byrne2019}"
+    ]
+  },
+  {
+    "id": "syn-bio-04",
+    "field": "biology",
+    "text": "Enzyme activity followed $v = \\frac{V_{\\max}[S]}{K_m + [S]}$ across 8 substrate concentrations. The fitted $K_m$ was 2.7 mM, with a 95% interval from 2.3 to 3.1 mM \\cite{dasgupta2022}.",
+    "lockedFacts": [
+      "$v = \\frac{V_{\\max}[S]}{K_m + [S]}$",
+      "8",
+      "2.7",
+      "95%",
+      "2.3",
+      "3.1",
+      "\\cite{dasgupta2022}"
+    ]
+  },
+  {
+    "id": "syn-bio-05",
+    "field": "biology",
+    "text": "Wing length was measured in 318 adult butterflies from 6 sites. Females were 2.8 mm larger on average (p < 0.001), and repeated measurements differed by no more than 0.2 mm \\cite{hartley2023}.",
+    "lockedFacts": [
+      "318",
+      "6",
+      "2.8",
+      "p < 0.001",
+      "0.2",
+      "\\cite{hartley2023}"
+    ]
+  }
+]

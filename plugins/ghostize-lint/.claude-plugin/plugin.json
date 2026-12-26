@@ -1,6 +1,6 @@
 {
   "name": "ghostize-lint",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lint prose for uniform sentence rhythm, repetitive vocabulary and stock AI phrasing.",
   "author": {
     "name": "Ghostize",

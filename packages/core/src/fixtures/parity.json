@@ -1,0 +1,955 @@
+{
+  "version": 1,
+  "description": "Golden cases shared by every Ghostize surface. repeatCount cases depend on how often a fact appears; run the Python skill with strict=True for those. Expected operation results are matched as subsets.",
+  "factLock": [
+    {
+      "id": "s0-currency-scale",
+      "original": "The round closed at $1.5 million.",
+      "rewritten": "The round closed at $1,500,000.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "s0-percent-word",
+      "original": "Retention rose 35% last year.",
+      "rewritten": "Retention rose 35 percent last year.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "s0-date-iso",
+      "original": "The trial opened on March 5, 2024.",
+      "rewritten": "The trial opened on 2024-03-05.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "s0-dose-swap",
+      "original": "The dose was 12 mg.",
+      "rewritten": "The dose was 21 mg.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "quantity",
+            "before": "12 mg",
+            "after": "21 mg"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "s0-invented-percent",
+      "original": "The method improved results.",
+      "rewritten": "The method improved results by 9%.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [],
+        "added": [
+          "9%"
+        ]
+      }
+    },
+    {
+      "id": "identical-text",
+      "original": "In 2019, 412 adults paid $40 (Smith, 2020).",
+      "rewritten": "In 2019, 412 adults paid $40 (Smith, 2020).",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-letter-scale",
+      "original": "It raised $1.5 million.",
+      "rewritten": "It raised $1.5M.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-letter-to-digits",
+      "original": "It raised $1.5M.",
+      "rewritten": "It raised $1,500,000.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-word-order",
+      "original": "It raised $1.5 million.",
+      "rewritten": "It raised 1.5 million dollars.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-trailing-zero",
+      "original": "It costs $1.50.",
+      "rewritten": "It costs $1.5.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-wrong-scale",
+      "original": "It raised $1.5 million.",
+      "rewritten": "It raised $1.5 billion.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "currency",
+            "before": "$1.5 million",
+            "after": "$1.5 billion"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "currency-wrong-unit",
+      "original": "It costs $40.",
+      "rewritten": "It costs \u20ac40.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "currency",
+            "before": "$40",
+            "after": "\u20ac40"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "number-scale-word",
+      "original": "The archive holds 1.5 million.",
+      "rewritten": "The archive holds 1,500,000.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "percent-points-differ",
+      "original": "Support fell 4%.",
+      "rewritten": "Support fell 4 percentage points.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "percentage",
+            "before": "4%",
+            "after": "4 percentage points"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "percent-changed",
+      "original": "Retention rose 35%.",
+      "rewritten": "Retention rose 53%.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "percentage",
+            "before": "35%",
+            "after": "53%"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "percent-decimal-comma",
+      "original": "La tasa fue del 35,5%.",
+      "rewritten": "La tasa fue del 35,7%.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "percentage",
+            "before": "35,5%",
+            "after": "35,7%"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "unit-changed",
+      "original": "The dose was 12 mg.",
+      "rewritten": "The dose was 12 g.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "quantity",
+            "before": "12 mg",
+            "after": "12 g"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "unit-spacing",
+      "original": "The dose was 12 mg.",
+      "rewritten": "The dose was 12mg.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "single-digit-changed",
+      "original": "The study used 3 clinics.",
+      "rewritten": "The study used 8 clinics.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "number",
+            "before": "3",
+            "after": "8"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "version-changed",
+      "original": "It needs release 1.2.3 now.",
+      "rewritten": "It needs release 1.2.4 now.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "number",
+            "before": "1.2.3",
+            "after": "1.2.4"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "date-day-first",
+      "original": "The trial opened on March 5, 2024.",
+      "rewritten": "The trial opened on 5 March 2024.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "date-changed",
+      "original": "The trial opened on March 5, 2024.",
+      "rewritten": "The trial opened on 2024-05-03.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "date",
+            "before": "March 5, 2024",
+            "after": "2024-05-03"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "citation-dropped",
+      "original": "Sleep improves recall (Smith & Jones, 2020).",
+      "rewritten": "Sleep improves recall.",
+      "expected": {
+        "passed": false,
+        "dropped": [
+          "(Smith & Jones, 2020)"
+        ],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "citation-narrative",
+      "original": "Sleep improves recall (Smith & Jones, 2020).",
+      "rewritten": "Smith and Jones (2020) found that sleep improves recall.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "citation-after-connector",
+      "original": "Moreover, Smith and Jones (2020) agree.",
+      "rewritten": "Smith and Jones (2020) agree.",
+      "expected": {
+        "passed": true,
+        "dropped": [],
+        "altered": [],
+        "added": []
+      }
+    },
+    {
+      "id": "quote-changed",
+      "original": "She said \"we will ship in spring\" today.",
+      "rewritten": "She said \"we might ship in spring\" today.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "quote",
+            "before": "\"we will ship in spring\"",
+            "after": "\"we might ship in spring\""
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "link-changed",
+      "original": "See https://example.com/a for data.",
+      "rewritten": "See https://example.com/b for data.",
+      "expected": {
+        "passed": false,
+        "dropped": [],
+        "altered": [
+          {
+            "type": "source",
+            "before": "https://example.com/a",
+            "after": "https://example.com/b"
+          }
+        ],
+        "added": []
+      }
+    },
+    {
+      "id": "repeat-dropped",
+      "original": "Costs rose 35% in May. That 35% was a surprise.",
+      "rewritten": "Costs rose 35% in May. That was a surprise.",
+      "expected": {
+        "passed": false,
+        "dropped": [
+          "35%"
+        ],
+        "altered": [],
+        "added": []
+      },
+      "repeatCount": true
+    }
+  ],
+  "factKeys": [
+    {
+      "text": "$1.5 million",
+      "type": "currency",
+      "key": "USD:1500000"
+    },
+    {
+      "text": "$1.5M",
+      "type": "currency",
+      "key": "USD:1500000"
+    },
+    {
+      "text": "$1,500,000",
+      "type": "currency",
+      "key": "USD:1500000"
+    },
+    {
+      "text": "\u20ac2bn",
+      "type": "currency",
+      "key": "EUR:2000000000"
+    },
+    {
+      "text": "\u00a30.50",
+      "type": "currency",
+      "key": "GBP:0.5"
+    },
+    {
+      "text": "35%",
+      "type": "percentage",
+      "key": "35%"
+    },
+    {
+      "text": "35 percent",
+      "type": "percentage",
+      "key": "35%"
+    },
+    {
+      "text": "March 5, 2024",
+      "type": "date",
+      "key": "2024-3-5"
+    },
+    {
+      "text": "2024-03-05",
+      "type": "date",
+      "key": "2024-3-5"
+    },
+    {
+      "text": "12 mg",
+      "type": "quantity",
+      "key": "12mg"
+    }
+  ],
+  "hiddenCharacters": [
+    {
+      "id": "clean-text",
+      "text": "Nothing hidden here.",
+      "preserveFrench": false,
+      "cleanedText": "Nothing hidden here.",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "zero-width-space-200b",
+      "text": "Hel\u200blo",
+      "preserveFrench": false,
+      "cleanedText": "Hello",
+      "countsByFamily": {
+        "zero-width": 1,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "no-break-space-00a0",
+      "text": "one\u00a0two",
+      "preserveFrench": false,
+      "cleanedText": "one two",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 1,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "narrow-no-break-space-202f",
+      "text": "one\u202ftwo",
+      "preserveFrench": false,
+      "cleanedText": "one two",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 1,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "em-space-2003",
+      "text": "one\u2003two",
+      "preserveFrench": false,
+      "cleanedText": "one two",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 1,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "left-to-right-mark-200e",
+      "text": "one\u200e two",
+      "preserveFrench": false,
+      "cleanedText": "one two",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 1,
+        "tag": 0
+      }
+    },
+    {
+      "id": "other-invisibles",
+      "text": "\ufeffco\u00adop\u2060er",
+      "preserveFrench": false,
+      "cleanedText": "cooper",
+      "countsByFamily": {
+        "zero-width": 2,
+        "odd-space": 0,
+        "soft-hyphen": 1,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "thin-space-and-override",
+      "text": "one\u2009two \u202ethree\u202c",
+      "preserveFrench": false,
+      "cleanedText": "one two three",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 1,
+        "soft-hyphen": 0,
+        "bidi": 2,
+        "tag": 0
+      }
+    },
+    {
+      "id": "rtl-mark-preserved",
+      "text": "\u05e9\u05dc\u05d5\u05dd\u200e (ok)",
+      "preserveFrench": false,
+      "cleanedText": "\u05e9\u05dc\u05d5\u05dd\u200e (ok)",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 1,
+        "tag": 0
+      }
+    },
+    {
+      "id": "rtl-isolate-pair-preserved",
+      "text": "See \u2067\u05e9\u05dc\u05d5\u05dd\u2069 now",
+      "preserveFrench": false,
+      "cleanedText": "See \u2067\u05e9\u05dc\u05d5\u05dd\u2069 now",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 2,
+        "tag": 0
+      }
+    },
+    {
+      "id": "emoji-zwj-preserved",
+      "text": "Family \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 here",
+      "preserveFrench": false,
+      "cleanedText": "Family \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 here",
+      "countsByFamily": {
+        "zero-width": 2,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "persian-non-joiner-preserved",
+      "text": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",
+      "preserveFrench": false,
+      "cleanedText": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",
+      "countsByFamily": {
+        "zero-width": 1,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "hidden-tag-characters",
+      "text": "Hi\udb40\udc41\udb40\udc42 there",
+      "preserveFrench": false,
+      "cleanedText": "Hi there",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 2
+      }
+    },
+    {
+      "id": "flag-tags-preserved",
+      "text": "Go \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f!",
+      "preserveFrench": false,
+      "cleanedText": "Go \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f!",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 0,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 6
+      }
+    },
+    {
+      "id": "french-spacing-preserved",
+      "text": "\u00ab\u202fVraiment\u202f?\u202f\u00bb Oui\u202f!",
+      "preserveFrench": true,
+      "cleanedText": "\u00ab\u202fVraiment\u202f?\u202f\u00bb Oui\u202f!",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 4,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "french-stray-still-cleaned",
+      "text": "Vraiment\u202f? bon\u200bjour\u2003monde",
+      "preserveFrench": true,
+      "cleanedText": "Vraiment\u202f? bonjour monde",
+      "countsByFamily": {
+        "zero-width": 1,
+        "odd-space": 2,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    },
+    {
+      "id": "french-spacing-normalized-when-off",
+      "text": "Vraiment\u202f?",
+      "preserveFrench": false,
+      "cleanedText": "Vraiment ?",
+      "countsByFamily": {
+        "zero-width": 0,
+        "odd-space": 1,
+        "soft-hyphen": 0,
+        "bidi": 0,
+        "tag": 0
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "list-protected-facts",
+      "operation": "list_protected_facts",
+      "input": {
+        "text": "Rates fell 43% (IPCC, 2022), p < .05, on 2024-03-05.",
+        "language": "en"
+      },
+      "expected": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "43%"
+          },
+          {
+            "kind": "citation",
+            "value": "(IPCC, 2022)"
+          },
+          {
+            "kind": "pvalue",
+            "value": "p < .05"
+          },
+          {
+            "kind": "date",
+            "value": "2024-03-05"
+          }
+        ],
+        "counts": {
+          "citation": 1,
+          "pvalue": 1,
+          "number": 1,
+          "quote": 0,
+          "latex": 0,
+          "doi_url": 0,
+          "date": 1
+        }
+      }
+    },
+    {
+      "id": "rhythm-uniform",
+      "operation": "analyze_writing_rhythm",
+      "input": {
+        "text": "The cat sat down. The dog ran off. The bird flew up."
+      },
+      "expected": {
+        "sentenceCount": 3,
+        "avgSentenceWords": 4,
+        "burstinessCv": 0,
+        "clicheHits": []
+      }
+    },
+    {
+      "id": "rhythm-varied",
+      "operation": "analyze_writing_rhythm",
+      "input": {
+        "text": "Stop. Furthermore, the committee met again on Tuesday."
+      },
+      "expected": {
+        "sentenceCount": 2,
+        "avgSentenceWords": 4,
+        "burstinessCv": 0.75,
+        "clicheHits": [
+          "furthermore"
+        ]
+      }
+    },
+    {
+      "id": "citations-author-year",
+      "operation": "check_citations",
+      "input": {
+        "text": "Memory helps (Smith, 2020). Others disagree (Lee, 2019). Rest helps (Diaz, 2018).\n\nReferences\nSmith, J. (2020). Memory. Journal A.\nDiaz, M. (2017). Rest. Journal B.\nPatel, R. (2015). Unused. Journal C.",
+        "style": "auto"
+      },
+      "expected": {
+        "missingReference": [
+          "(Lee, 2019)"
+        ],
+        "neverCited": [
+          "Patel, R. (2015). Unused. Journal C."
+        ],
+        "yearMismatch": [
+          {
+            "citation": "(Diaz, 2018)",
+            "reference": "Diaz, M. (2017). Rest. Journal B.",
+            "citedYear": "2018",
+            "refYear": "2017"
+          }
+        ]
+      }
+    },
+    {
+      "id": "citations-numeric",
+      "operation": "check_citations",
+      "input": {
+        "text": "One [1]. Two [3].\n\nReferences\n[1] A. Smith, Memory, 2020.\n[2] B. Lee, Sleep, 2019.",
+        "style": "numeric"
+      },
+      "expected": {
+        "missingReference": [
+          "[3]"
+        ],
+        "neverCited": [
+          "[2] B. Lee, Sleep, 2019."
+        ],
+        "yearMismatch": []
+      }
+    },
+    {
+      "id": "bayes-one-percent-fpr",
+      "operation": "calculate_false_positives",
+      "input": {
+        "submissions": 1000,
+        "aiPrevalencePct": 10,
+        "truePositivePct": 90,
+        "falsePositivePct": 1
+      },
+      "expected": {
+        "aiCount": 100,
+        "humanCount": 900,
+        "truePositives": 90,
+        "falsePositives": 9,
+        "falseNegatives": 10,
+        "trueNegatives": 891,
+        "totalFlagged": 99,
+        "probActuallyHumanPct": 9.0909
+      }
+    },
+    {
+      "id": "bayes-low-prevalence",
+      "operation": "calculate_false_positives",
+      "input": {
+        "submissions": 1000,
+        "aiPrevalencePct": 1,
+        "truePositivePct": 90,
+        "falsePositivePct": 1
+      },
+      "expected": {
+        "truePositives": 9,
+        "falsePositives": 9.9,
+        "totalFlagged": 18.9,
+        "probActuallyHumanPct": 52.381
+      }
+    },
+    {
+      "id": "ieee-order-and-missing",
+      "operation": "lint_ieee_references",
+      "input": {
+        "body": "First [2], then [1], then [3].",
+        "references": "@article{smith2020,\n author={Smith, John},\n title={Memory and Sleep},\n journal={Journal of Rest},\n year={2020},\n volume={4},\n number={2},\n pages={10--20}\n}\n@book{lee2019,\n author={Lee, Ana},\n title={Deep Rest},\n publisher={Rest Press},\n address={Boston},\n year={2019}\n}"
+      },
+      "expected": {
+        "errorCount": 2,
+        "warningCount": 0,
+        "issues": [
+          {
+            "code": "OUT_OF_ORDER",
+            "severity": "error"
+          },
+          {
+            "code": "MISSING_REF",
+            "severity": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ieee-clean",
+      "operation": "lint_ieee_references",
+      "input": {
+        "body": "First [1], then [2].",
+        "references": "@article{smith2020,\n author={Smith, John},\n title={Memory and Sleep},\n journal={Journal of Rest},\n year={2020},\n volume={4},\n number={2},\n pages={10--20}\n}\n@book{lee2019,\n author={Lee, Ana},\n title={Deep Rest},\n publisher={Rest Press},\n address={Boston},\n year={2019}\n}"
+      },
+      "expected": {
+        "errorCount": 0,
+        "warningCount": 0,
+        "issues": [],
+        "formattedList": [
+          "[1] J. Smith, \"Memory and Sleep,\" Journal of Rest, vol. 4, no. 2, pp. 10\u201320, 2020.",
+          "[2] A. Lee, Deep Rest. Boston: Rest Press, 2019."
+        ]
+      }
+    },
+    {
+      "id": "chicago-full-then-short",
+      "operation": "format_chicago_references",
+      "input": {
+        "references": "@article{smith2020,\n author={Smith, John},\n title={Memory and Sleep},\n journal={Journal of Rest},\n year={2020},\n volume={4},\n number={2},\n pages={10--20}\n}\n@book{lee2019,\n author={Lee, Ana},\n title={Deep Rest},\n publisher={Rest Press},\n address={Boston},\n year={2019}\n}",
+        "citationOrder": [
+          "smith2020",
+          "lee2019",
+          "smith2020"
+        ],
+        "mode": "notes-bib"
+      },
+      "expected": {
+        "sequence": [
+          {
+            "noteNumber": 1,
+            "sourceKey": "smith2020",
+            "kind": "full",
+            "noteText": "John Smith, \"Memory and Sleep,\" Journal of Rest 4, no. 2 (2020): 10\u201320."
+          },
+          {
+            "noteNumber": 2,
+            "sourceKey": "lee2019",
+            "kind": "full",
+            "noteText": "Ana Lee, Deep Rest (Boston: Rest Press, 2019)."
+          },
+          {
+            "noteNumber": 3,
+            "sourceKey": "smith2020",
+            "kind": "short",
+            "noteText": "Smith, \"Memory and Sleep,\" 10\u201320."
+          }
+        ],
+        "bibliography": [
+          "Lee, Ana. Deep Rest. Boston: Rest Press, 2019.",
+          "Smith, John. \"Memory and Sleep.\" Journal of Rest 4, no. 2 (2020): 10\u201320."
+        ],
+        "authorDateCites": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "chicago-author-date",
+      "operation": "format_chicago_references",
+      "input": {
+        "references": "@article{smith2020,\n author={Smith, John},\n title={Memory and Sleep},\n journal={Journal of Rest},\n year={2020},\n volume={4},\n number={2},\n pages={10--20}\n}\n@book{lee2019,\n author={Lee, Ana},\n title={Deep Rest},\n publisher={Rest Press},\n address={Boston},\n year={2019}\n}",
+        "citationOrder": [
+          "lee2019"
+        ],
+        "mode": "author-date"
+      },
+      "expected": {
+        "sequence": [],
+        "authorDateCites": [
+          "(Lee 2019)"
+        ],
+        "warnings": [
+          "smith2020 is listed but never cited."
+        ],
+        "bibliography": [
+          "Lee, Ana. 2019. Deep Rest. Boston: Rest Press.",
+          "Smith, John. 2020. \"Memory and Sleep.\" Journal of Rest 4 (2): 10\u201320."
+        ]
+      }
+    },
+    {
+      "id": "cse-sequence-to-name-year",
+      "operation": "convert_cse_references",
+      "input": {
+        "body": "Rest helps [1]. Sleep helps [2].",
+        "references": "1. Smith J. Memory consolidation. Journal of Rest. 2020;4(2):10-20.\n2. Lee A. Deep rest. Journal of Sleep. 2019;3(1):1-9.",
+        "system": "name-year"
+      },
+      "expected": {
+        "convertedBody": "Rest helps (Smith 2020). Sleep helps (Lee 2019).",
+        "warnings": [],
+        "convertedReferences": [
+          "Lee A. 2019. Deep rest. Journal of Sleep. 3(1):1\u20139.",
+          "Smith J. 2020. Memory consolidation. Journal of Rest. 4(2):10\u201320."
+        ],
+        "mapping": [
+          {
+            "oldLabel": "2",
+            "newLabel": "Lee 2019"
+          },
+          {
+            "oldLabel": "1",
+            "newLabel": "Smith 2020"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apa7-doi-and-city",
+      "operation": "migrate_apa6_to_apa7",
+      "input": {
+        "references": "Smith, J. (2020). Memory. New York, NY: Rest Press. doi:10.1000/xyz123\nLee, A. (2019). Sleep. Journal of Rest, 4, 10-20."
+      },
+      "expected": {
+        "migratedText": "Smith, J. (2020). Memory. Rest Press. https://doi.org/10.1000/xyz123\nLee, A. (2019). Sleep. Journal of Rest, 4, 10-20.",
+        "fixedCount": 1,
+        "reviewCount": 1
+      }
+    }
+  ]
+}

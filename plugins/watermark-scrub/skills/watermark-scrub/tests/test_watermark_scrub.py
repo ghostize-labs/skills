@@ -27,6 +27,24 @@ class ScrubTests(unittest.TestCase):
     def test_replaces_no_break_spaces_with_spaces(self):
         self.assertEqual(clean("one\u00a0two\u202fthree"), "one two three")
 
+    def test_replaces_em_space_and_other_typographic_spaces(self):
+        self.assertEqual(clean("one\u2003two\u2009three"), "one two three")
+        self.assertEqual(clean("un\u2003deux", "fr"), "un deux")
+
+    def test_removes_direction_marks_from_left_to_right_text(self):
+        result = watermark_scrub.scrub("one\u200e two \u202ethree\u202c")
+        self.assertEqual(result["text"], "one two three")
+        self.assertEqual(result["findings"][0]["name"], "LEFT-TO-RIGHT MARK")
+
+    def test_keeps_direction_marks_in_right_to_left_text(self):
+        for text in ("\u05e9\u05dc\u05d5\u05dd\u200e (ok)", "See \u2067\u05e9\u05dc\u2069 now"):
+            with self.subTest(text=text):
+                self.assertEqual(clean(text), text)
+
+    def test_removes_tag_characters_but_keeps_flags(self):
+        wales = "\U0001f3f4\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f"
+        self.assertEqual(clean(f"Hi\U000e0041 {wales}"), f"Hi {wales}")
+
     def test_preserves_emoji_joiner(self):
         family = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
         result = watermark_scrub.scrub(family)

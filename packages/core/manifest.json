@@ -1,0 +1,90 @@
+{
+  "generatedBy": "edge/scripts/sync-core.ts",
+  "files": {
+    "integrity/facts.ts": {
+      "source": "edge/src/integrity/facts.ts",
+      "sourceSha256": "dcf0085ba7b738570d7a8884cdae26fe62afb4ee667de24506bce997cc79a612",
+      "sha256": "9c9d63a47bdda32d31a0a6edf5fce63d256225a92c312b6ee6d1af15e95f56b7"
+    },
+    "integrity/operations.ts": {
+      "source": "edge/src/integrity/operations.ts",
+      "sourceSha256": "30e2eaa84284378c4943ea739480bba5561301512e5848fc000dcfe4a61a1a10",
+      "sha256": "0d00510149d30f9557dcf96f6547c4e4f48d881f9f4a0bb12e07b4cd3ba021d2"
+    },
+    "lib/tools.ts": {
+      "source": "edge/src/lib/tools.ts",
+      "sourceSha256": "3612ccb224b75f06b2cc30fb3738bfb24f1f7b772d3db8a42ae225b3ee35b979",
+      "sha256": "0f8d4e42b213a41ec8ce5e51dca880e5548ccd365e874556b84823c0066609c3",
+      "exports": [
+        "analyzeWatermarks",
+        "calculateFalsePositive",
+        "checkCitations",
+        "CitationStyle",
+        "diffFacts",
+        "listKeyedFacts"
+      ]
+    },
+    "lib/moonshots-engine.ts": {
+      "source": "edge/src/lib/moonshots-engine.ts",
+      "sourceSha256": "d002868c80c6661f474dbc3de71e991148ae2cd08ec6afd256094d075b640a12",
+      "sha256": "e61759ac7b890bfa0f5a8c4dfc39f129d1fe4c5ed7ed37c9d82baec1ed6535ff",
+      "exports": [
+        "inspectAcademicFacts"
+      ]
+    },
+    "lib/stylometry.ts": {
+      "source": "edge/src/lib/stylometry.ts",
+      "sourceSha256": "aaf5680888db44678c6ffabcd1b4f73d3033667e4c2c2573496600661cadb4dd",
+      "sha256": "f856346298f50ca3c3db9e29f44a01503c572b118e3955c906dbda45b51b3ced",
+      "exports": [
+        "analyzeStylometry"
+      ]
+    },
+    "lib/citations-engine.ts": {
+      "source": "edge/src/lib/citations-engine.ts",
+      "sourceSha256": "abccd0141bb54710699e5b72c48c8de7257d8539d5dbac9720f171d68ca989ce",
+      "sha256": "00540f9b15fca6e902cb7f86f4e40b030974c235d9165829e3c6d68b9a629c2b"
+    },
+    "lib/citations-core.ts": {
+      "source": "edge/src/lib/citations-core.ts",
+      "sourceSha256": "e1e999f48ef4afa489646e7f0061234d4effd101103c2a1e545288af288c0836",
+      "sha256": "2705f6a7823e8740ae4426c8d3d6cedf08d5c6b4ac583319de2a1390d94a555f",
+      "exports": [
+        "CitationEntry",
+        "formatInitials",
+        "normalizeDoi",
+        "parseBibTex",
+        "parseReferenceLines"
+      ]
+    },
+    "lib/citations-ieee-chicago.ts": {
+      "source": "edge/src/lib/citations-ieee-chicago.ts",
+      "sourceSha256": "c5dd51e2adb7f2029562c75442bfa7e3c7eacadcd710766c43009ff58eacfd3d",
+      "sha256": "06e682d3bc63c638552400076e8b4cee2940d978f7c599f16ec6821dad3e93b1",
+      "exports": [
+        "buildAndLintIeee",
+        "buildChicagoTurabian"
+      ]
+    },
+    "lib/citations-cse-apa.ts": {
+      "source": "edge/src/lib/citations-cse-apa.ts",
+      "sourceSha256": "0079e14775c351cbeb7db70268c0e3f933f31e6ccba71a5ea71643a667fc74db",
+      "sha256": "9039e477dd48c6f857a1651224c16c17584cdb0d00786452775fd15e700eeeac",
+      "exports": [
+        "convertCseSystem",
+        "CseSystem",
+        "migrateApa6To7"
+      ]
+    },
+    "fixtures/parity.json": {
+      "source": "edge/fixtures/parity.json",
+      "sourceSha256": "bcf288b57fa408fe2a195eb5b8bb171b0a2cd4eb0212099e99dd87152750400d",
+      "sha256": "bcf288b57fa408fe2a195eb5b8bb171b0a2cd4eb0212099e99dd87152750400d"
+    },
+    "data/academic-factlock-corpus.json": {
+      "source": "edge/public/data/academic-factlock-corpus.json",
+      "sourceSha256": "b4b4644903915e7289ab8e5bd4b9480be43a57f3a15eb186749855f0fa7b54ae",
+      "sha256": "b4b4644903915e7289ab8e5bd4b9480be43a57f3a15eb186749855f0fa7b54ae"
+    }
+  }
+}

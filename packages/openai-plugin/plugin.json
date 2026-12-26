@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ghostize",
+  "version": "0.2.0",
+  "description": "Compare facts after edits, remove hidden Unicode characters, and check citations and references.",
+  "author": {
+    "name": "Ghostize",
+    "url": "https://ghostize.com"
+  },
+  "homepage": "https://ghostize.com",
+  "repository": "https://github.com/ghostize-labs/skills",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ghostize",
+        "shortDescription": "Check facts and citations",
+        "longDescription": "Ghostize checks text with fixed rules, so the same input always gives the same answer. Compare two versions of a text to see which numbers, units, dates, quotations or citations changed. Find and remove invisible Unicode characters. Match in-text citations with a reference list, move APA 6 references to APA 7, and check IEEE, Chicago and CSE lists. All tools are read-only. They do not check whether a claim is true or whether a source exists.",
+        "developerName": "Ghostize",
+        "category": "Productivity",
+        "websiteURL": "https://ghostize.com",
+        "supportURL": "https://github.com/ghostize-labs/skills/issues",
+        "privacyPolicyURL": "https://ghostize.com/privacy",
+        "termsOfServiceURL": "https://ghostize.com/terms",
+        "defaultPrompt": [
+          "Did my edit change any figures, dates or quotations?",
+          "Which citations in this text have no reference?",
+          "Find invisible characters in this pasted text."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

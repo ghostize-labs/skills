@@ -62,6 +62,17 @@ class CompareTests(unittest.TestCase):
         report = fact_lock.compare("It costs $40.", "It costs \u20ac40.")
         self.assertEqual(check(report, "currencies")["status"], "FAIL")
 
+    def test_changed_measurement_unit_fails(self):
+        report = fact_lock.compare("Take 12 mg daily.", "Take 12 g daily.")
+        self.assertEqual(check(report, "numbers")["missing"], ["12 mg"])
+        self.assertEqual(check(report, "numbers")["added"], ["12 g"])
+
+    def test_measurement_spacing_does_not_matter(self):
+        for rewritten in ("Take 12mg daily.", "A 12-mg daily dose."):
+            with self.subTest(rewritten=rewritten):
+                report = fact_lock.compare("Take 12 mg daily.", rewritten)
+                self.assertEqual(report["status"], "PASS")
+
     def test_quote_change_fails(self):
         report = fact_lock.compare(
             'She said, "We will ship in spring."',

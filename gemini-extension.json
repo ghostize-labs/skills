@@ -1,0 +1,12 @@
+{
+  "name": "ghostize",
+  "version": "0.2.0",
+  "description": "Compare facts after edits, remove hidden Unicode characters, and lint citations.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "ghostize": {
+      "command": "npx",
+      "args": ["-y", "@ghostize/mcp@0.2.0"]
+    }
+  }
+}

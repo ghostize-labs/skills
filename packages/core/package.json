@@ -1,0 +1,8 @@
+{
+  "name": "@ghostize/core",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Generated copy of the deterministic Ghostize checks. Bundled into @ghostize/mcp and ghostize; not published.",
+  "type": "module",
+  "license": "MIT"
+}

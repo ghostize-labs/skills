@@ -1,6 +1,6 @@
 ---
 name: watermark-scrub
-description: Find and clean invisible Unicode characters such as zero-width spaces, word joiners, byte order marks, soft hyphens and non-breaking spaces. Use when pasted text has hidden characters, broken search or diffs, odd spacing, or when the user asks to check text for invisible watermark characters.
+description: Find and clean invisible Unicode characters such as zero-width spaces, word joiners, byte order marks, soft hyphens and non-breaking spaces. Use when pasted text has hidden characters, broken search or diffs, odd spacing, or when the user asks to check text for invisible characters.
 license: MIT
 ---
 
@@ -40,6 +40,9 @@ Add `--json` for structured output. With `--clean`, the JSON includes the cleane
 | `U+00AD` soft hyphen | Removed |
 | `U+202F` narrow no-break space | Replaced with a normal space |
 | `U+00A0` no-break space | Replaced with a normal space |
+| `U+2002` to `U+200A`, including `U+2003` em space | Replaced with a normal space |
+| `U+200E`, `U+200F`, `U+202A` to `U+202E`, `U+2066` to `U+2069` direction marks | Removed, unless next to right-to-left text |
+| `U+E0000` to `U+E007F` tag characters | Removed, unless part of an emoji flag |
 | `U+200D` joiner, `U+200C` non-joiner | Kept, unless between two ASCII letters or digits |
 
 With `--locale fr`, no-break spaces are kept next to French punctuation and after digits.

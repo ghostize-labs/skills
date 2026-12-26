@@ -1,123 +1,68 @@
 # @ghostize/mcp
 
-An MCP server for checking and cleaning drafts. It has three tools that run on your device, plus an optional online rewriting tool that appears only when you set an API key. It has no runtime dependencies and needs Node.js 20 or later.
+A local MCP server that compares facts after edits, removes hidden Unicode characters, and checks citations. It has 10 read-only tools, makes no network calls and has no runtime dependencies. Needs Node.js 20 or later.
 
-## Tools
-
-| Tool | Runs | What it does |
-| --- | --- | --- |
-| `scan_ai_risk` | Offline | Measures sentence-length variation, vocabulary variety and English stock phrases. Gives reasons for each flagged sentence. |
-| `verify_fact_lock` | Offline | Compares an original and a rewrite. Lists numbers, percentages, currency amounts, dates, quotes and citations that went missing or were added. |
-| `strip_watermarks` | Offline | Removes invisible Unicode characters and normalizes unusual spaces. |
-| `humanize_text` | **Online** | Sends text to the Ghostize API for rewriting. Listed only when `GHOSTIZE_API_KEY` is set. |
-
-All tools accept an optional `locale`, such as `en` or `fr`.
-
-## Network use
-
-Without `GHOSTIZE_API_KEY`, the server makes no network requests.
-
-With the key set, only `humanize_text` uses the network. Each call sends a `POST` request to `https://api.ghostize.com/v1/humanize` with:
-
-- the text you pass in
-- the `locale`, if you give one
-- your API key, as a Bearer token
-
-The other three tools stay offline whether or not a key is set.
+> **Status, 2026-12-26:** not on npm yet. The `npx` commands below work once `@ghostize/mcp@0.2.0` is published. Until then, [build it from source](#build-from-source).
 
 ## Setup
 
-The examples below run the package from npm. To run it from source instead, see [Build from source](#build-from-source).
-
-### Claude Code
-
-Offline tools only:
-
 ```bash
-claude mcp add --transport stdio ghostize -- npx -y @ghostize/mcp
+claude mcp add --transport stdio ghostize -- npx -y @ghostize/mcp@0.2.0
+codex mcp add ghostize -- npx -y @ghostize/mcp@0.2.0
 ```
 
-With online rewriting:
-
-```bash
-claude mcp add --env GHOSTIZE_API_KEY=your_key --transport stdio ghostize -- npx -y @ghostize/mcp
-```
-
-### Cursor
-
-Add this to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
+For Cursor, Claude Desktop and other clients:
 
 ```json
 {
   "mcpServers": {
     "ghostize": {
       "command": "npx",
-      "args": ["-y", "@ghostize/mcp"]
+      "args": ["-y", "@ghostize/mcp@0.2.0"]
     }
   }
 }
 ```
 
-### Claude Desktop
+## Tools
 
-Open **Settings → Developer → Edit Config**, add the same block, and restart the app. The file is `claude_desktop_config.json`, stored in:
+| Tool | What it does |
+| --- | --- |
+| `compare_facts` | Lists numbers, units, dates, citations and quotations that an edit dropped, altered or added |
+| `list_protected_facts` | Lists the facts in a text before you edit it |
+| `clean_hidden_characters` | Removes invisible characters and replaces unusual spaces |
+| `analyze_writing_rhythm` | Measures sentence length, variation and stock phrases in English prose |
+| `check_citations` | Matches in-text citations with the reference list |
+| `lint_ieee_references` | Checks `[n]` order, gaps, duplicates and missing fields |
+| `format_chicago_references` | Builds Chicago notes and a bibliography, or author-date citations |
+| `convert_cse_references` | Converts between the three CSE citation systems |
+| `migrate_apa6_to_apa7` | Applies APA 7 changes to an APA 6 reference list |
+| `calculate_false_positives` | Estimates how many AI-detector flags land on human writing, from rates you enter |
 
-- macOS: `~/Library/Application Support/Claude/`
-- Windows: `%APPDATA%\Claude\`
+Each call accepts up to 40,000 characters across all text inputs.
 
-### Add an API key in Cursor or Claude Desktop
+**Resources:** `ghostize://corpus/academic-factlock`, `ghostize://docs/result-contract`, `ghostize://docs/limitations`
 
-Add an `env` entry to enable `humanize_text`:
-
-```json
-{
-  "mcpServers": {
-    "ghostize": {
-      "command": "npx",
-      "args": ["-y", "@ghostize/mcp"],
-      "env": {
-        "GHOSTIZE_API_KEY": "your_key"
-      }
-    }
-  }
-}
-```
-
-Do not commit a config file that contains your key.
+**Prompts:** `check_rewrite`, `review_references`
 
 ## What the results mean
 
-**`scan_ai_risk`** is an editing aid. Its thresholds are set by hand. It does not predict the score of any AI detector, and it cannot show who wrote a text. A risk level needs at least 5 sentences and 50 words. Stock phrases are checked in English only.
+- `compare_facts` checks that facts were kept, not that they are true. It does not notice two values swapped between subjects, changed names, or numbers written as words.
+- `clean_hidden_characters` does not detect or change watermarks carried by word choice. It keeps emoji sequences and the joiners and direction marks some scripts need.
+- `analyze_writing_rhythm` is an editing aid. It cannot show who or what wrote a text.
+- The reference tools report missing data. They never invent it.
 
-- `burstinessCv` is the standard deviation of sentence length divided by the mean. Lower values mean more even sentences.
-- `movingTtr` is the average share of distinct words across 50-word windows. Lower values mean more repetition.
+## Protocol versions
 
-**`verify_fact_lock`** compares values, not meaning. It treats `March 5, 2024` and `2024-03-05` as the same date, and `$5M` and `$5 million` as the same amount. It does not catch:
-
-- two figures swapped between subjects
-- a repeated value that was dropped once
-- changed names
-- numbers written as words
-
-**`strip_watermarks`** handles invisible characters only. It does not affect watermarks carried by word choice. It keeps:
-
-- emoji sequences, such as family and profession emoji
-- joiners needed by scripts such as Persian and Hindi
-- direction marks in right-to-left text
-- French no-break, thin and narrow spaces, when `locale` is `fr`
+Serves MCP `2026-07-28`, and falls back to `initialize` for `2025-11-25`, `2025-06-18` and `2025-03-26`.
 
 ## Build from source
 
 ```bash
-npm install
-npm run typecheck
-npm run build
+git clone https://github.com/ghostize-labs/skills.git ghostize-skills
+cd ghostize-skills/packages/ghostize-mcp
+npm ci && npm test
+claude mcp add --transport stdio ghostize -- node "$PWD/dist/index.js"
 ```
 
-Then use `node` as the command and the absolute path to `dist/index.js` as its argument:
-
-```bash
-claude mcp add --transport stdio ghostize -- node /absolute/path/to/packages/ghostize-mcp/dist/index.js
-```
-
-More at [ghostize.com](https://ghostize.com).
+[MIT license](LICENSE) · [ghostize.com](https://ghostize.com)

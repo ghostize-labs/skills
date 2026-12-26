@@ -1,0 +1,51 @@
+{
+  "name": "ghostize",
+  "version": "0.2.0",
+  "description": "Check facts, hidden characters and citations in text. Runs locally, prints JSON, and returns useful exit codes.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ghostize (https://ghostize.com)",
+  "homepage": "https://ghostize.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ghostize-labs/skills.git",
+    "directory": "packages/ghostize-cli"
+  },
+  "bugs": "https://github.com/ghostize-labs/skills/issues",
+  "bin": {
+    "ghostize": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/cli.js",
+    "build:skill": "esbuild src/citation-lint.ts --bundle --platform=node --target=node20 --format=esm --outfile=../../skills/citation-lint/scripts/citation_lint.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "cli",
+    "citations",
+    "references",
+    "apa",
+    "ieee",
+    "unicode",
+    "fact-checking",
+    "lint"
+  ]
+}

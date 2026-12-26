@@ -8,7 +8,7 @@ license: MIT
 
 Check that a draft is accurate, readable and ready to publish. This audit does not predict or guarantee a detector result.
 
-The scripts below belong to the `fact-lock`, `watermark-scrub` and `ghostize-lint` skills. Run each from its own skill directory. If a skill is not installed, say so and mark that check as **not run**.
+The scripts are included in this skill and need Python 3.10 or later, with no packages to install. Run them from this skill's directory. If a script cannot run, say so and mark that check as **not run**.
 
 ## Checklist
 

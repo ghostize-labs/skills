@@ -6,9 +6,15 @@ Requests go from your machine straight to the provider you choose. Text goes to 
 
 ## Install
 
+The package is not on npm yet. Build it from this repository:
+
 ```bash
-npm install @ghostize/detector-adapter
+cd packages/detector-adapter
+npm ci && npm run build
+npm pack
 ```
+
+Then install the generated `.tgz` file in your project with `npm install /path/to/file.tgz`. The imports below work after that.
 
 ## Detect
 
@@ -60,6 +66,8 @@ Keep keys on a server. Do not put them in browser code.
 If a score is missing or malformed, the call throws an error. The package never estimates one.
 
 ## Detect, humanize, verify
+
+> `ghostizeHumanize` calls the Ghostize rewrite API, which is in private beta and not publicly live. Until it launches, step 2 fails; use your own edited text instead. Steps 1 and 3 do not depend on it.
 
 This pipeline runs a detector, rewrites the text, and then performs the `verify_fact_lock` step locally:
 

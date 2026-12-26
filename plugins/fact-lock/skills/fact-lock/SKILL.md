@@ -1,6 +1,6 @@
 ---
 name: fact-lock
-description: Verify that a rewrite kept every percentage, currency amount, date, number, quotation, URL, DOI and citation from the original. Use after rewriting, paraphrasing, shortening, translating or humanizing text that contains facts, or when the user asks whether an edit changed any facts.
+description: Verify that a rewrite kept every percentage, currency amount, date, number, quotation, URL, DOI and citation from the original. Use after rewriting, paraphrasing, shortening or translating text that contains facts, or when the user asks whether an edit changed any facts.
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ Compare the text before and after an edit. The script reports facts that disappe
    python3 scripts/fact_lock.py --original original.md --rewritten rewritten.md
    ```
 
-   Add `--json` for structured output. Add `--strict` to fail when a fact is repeated a different number of times.
+   Add `--json` for structured output. Add `--strict` to fail when a fact is repeated a different number of times. The `ghostize` CLI and MCP server always apply that stricter rule.
 3. If it exits with `1`, review each item:
    - **missing**: in the original but not in the rewrite
    - **added**: in the rewrite but not in the original
@@ -30,6 +30,7 @@ Exit codes are `0` for PASS, `1` for FAIL and `2` for an input error.
 
 - `$1.5 million`, `$1.5M` and `$1,500,000`
 - `35%` and `35 percent`
+- `12 mg` and `12mg`, but not `12 g`
 - `March 5, 2024`, `5 March 2024` and `2024-03-05`
 - `(Smith, 2020)` and `Smith (2020)`
 - `[1-3]` and `[1, 2, 3]`
@@ -41,6 +42,7 @@ Exit codes are `0` for PASS, `1` for FAIL and `2` for an input error.
 - Spelled-out numbers such as "twelve" are not recognized, so changing "12" to "twelve" is reported.
 - Ordered-list numbers count as numbers.
 - Only double quotation marks and guillemets are treated as quotations.
+- Units are compared only when abbreviated, such as `mg`, `km` or `MB`.
 - Unusual citation formats may be checked only through their years and page numbers.
 
 A PASS means no tracked difference was found. Names, negations and causal claims still need a human read.
