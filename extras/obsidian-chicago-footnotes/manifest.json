@@ -1,0 +1,10 @@
+{
+  "id": "ghostize-chicago-footnotes",
+  "name": "Chicago & Turabian Footnote Triad",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Turn footnotes into Chicago full notes, short notes, and a bibliography. Works offline.",
+  "author": "Ghostize Labs",
+  "authorUrl": "https://ghostize.com",
+  "isDesktopOnly": false
+}

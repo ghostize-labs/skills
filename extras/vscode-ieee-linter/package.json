@@ -1,0 +1,55 @@
+{
+  "name": "ghostize-ieee-linter",
+  "displayName": "IEEE BibTeX & Citation Linter",
+  "description": "Offline checks for IEEE citation order, duplicate BibTeX keys and DOIs, missing required fields, and uncited references.",
+  "version": "0.1.0",
+  "publisher": "ghostize-labs",
+  "license": "MIT",
+  "homepage": "https://ghostize.com/tools/ieee-citation-generator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ghostize-labs/skills",
+    "directory": "extras/vscode-ieee-linter"
+  },
+  "bugs": {
+    "url": "https://github.com/ghostize-labs/skills/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Education"
+  ],
+  "keywords": [
+    "ieee",
+    "bibtex",
+    "latex",
+    "citation",
+    "references"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "extension.js",
+    "README.md"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onLanguage:bibtex"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "ghostizeIeee.lintActiveFile",
+        "title": "Lint Active File",
+        "category": "IEEE Citations"
+      }
+    ]
+  }
+}

@@ -61,3 +61,32 @@ jobs:
           cache-dependency-path: packages/ghostize-mcp/package-lock.json
 
       - run: npm ci && npm run build
+
+  detector-adapter:
+    name: Detector Adapter (@ghostize/detector-adapter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/detector-adapter
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: packages/detector-adapter/package-lock.json
+
+      - run: npm ci && npm run typecheck && npm test
+
+  disagreement-protocol:
+    name: Detector Disagreement Protocol
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - run: python3 benchmarks/detector-disagreement/run_protocol.py --self-test

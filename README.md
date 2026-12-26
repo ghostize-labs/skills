@@ -16,7 +16,7 @@ Made by [Ghostize](https://ghostize.com). API and integration docs are at [ghost
 ### Claude Code
 
 ```text
-/plugin marketplace add ghostize/ghostize-skills
+/plugin marketplace add ghostize-labs/skills
 /plugin install fact-lock@ghostize-skills
 /plugin install watermark-scrub@ghostize-skills
 /plugin install ghostize-lint@ghostize-skills
@@ -30,7 +30,7 @@ Made by [Ghostize](https://ghostize.com). API and integration docs are at [ghost
 From your project root:
 
 ```bash
-git clone https://github.com/ghostize/ghostize-skills.git /tmp/ghostize-skills
+git clone https://github.com/ghostize-labs/skills.git /tmp/ghostize-skills
 mkdir -p .cursor/skills
 cp -R /tmp/ghostize-skills/plugins/*/skills/* .cursor/skills/
 ```
@@ -40,7 +40,7 @@ cp -R /tmp/ghostize-skills/plugins/*/skills/* .cursor/skills/
 From your project root:
 
 ```bash
-git clone https://github.com/ghostize/ghostize-skills.git /tmp/ghostize-skills
+git clone https://github.com/ghostize-labs/skills.git /tmp/ghostize-skills
 mkdir -p .agents/skills
 cp -R /tmp/ghostize-skills/plugins/*/skills/* .agents/skills/
 ```
@@ -125,6 +125,18 @@ find plugins -type d -name tests -exec python3 -m unittest discover -s {} \;
 ```
 
 Bug reports are most useful with a short, non-confidential sample that reproduces the problem.
+
+## Packages, Extensions & Open Protocols
+
+| Path | Description | Browser Companion |
+| --- | --- | --- |
+| `packages/ghostize-mcp/` | Zero-dep stdio MCP server (`@ghostize/mcp`) | [ghostize.com/developers](https://ghostize.com/developers) |
+| `packages/detector-adapter/` | Unified BYO-key API adapter for Pangram, GPTZero, Copyleaks & Originality (`@ghostize/detector-adapter`) | [ghostize.com/developers/ai-detection-api](https://ghostize.com/developers/ai-detection-api) |
+| `extras/chrome-extension/` | MV3 Chrome extension (`activeTab` + `scripting`, 100% local) | [ghostize.com/tools/chatgpt-watermark-remover](https://ghostize.com/tools/chatgpt-watermark-remover) |
+| `extras/vscode-ieee-linter/` | VS Code `.bib` & `.tex` IEEE `[n]` citation order & missing-field linter | [ghostize.com/tools/ieee-citation-generator](https://ghostize.com/tools/ieee-citation-generator) |
+| `extras/obsidian-chicago-footnotes/` | Obsidian plugin converting `[^1]` notes to Chicago/Turabian full→short triads | [ghostize.com/tools/chicago-turabian-footnotes](https://ghostize.com/tools/chicago-turabian-footnotes) |
+| `extras/google-docs-cleaner.gs` | `@OnlyCurrentDoc` Apps Script preserving formatting, emojis & RTL | [ghostize.com/tools/chatgpt-watermark-remover](https://ghostize.com/tools/chatgpt-watermark-remover) |
+| `benchmarks/detector-disagreement/` | Pre-registered 60-text × 4-detector open protocol, JSON Schema & Cohen's kappa analyzer | [ghostize.com/eval/detector-disagreement](https://ghostize.com/eval/detector-disagreement) |
 
 ## License
 

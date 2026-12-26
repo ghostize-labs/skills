@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghostize.com/schemas/detector-disagreement/protocol.schema.json",
+  "title": "Detector disagreement run record",
+  "description": "One dated check of one text by one detector. A dataset is a JSONL file with one record per line.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "genre",
+    "word_count",
+    "source_license",
+    "detector",
+    "checked_at",
+    "raw_label",
+    "raw_score",
+    "screenshot_sha256",
+    "notes"
+  ],
+  "properties": {
+    "id": {
+      "description": "Text ID. The same text has the same ID for all four detectors.",
+      "type": "string",
+      "pattern": "^(human|llm|edited)-(0[1-9]|1[0-9]|20)$"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["human", "llm", "human_edited_llm"]
+    },
+    "genre": {
+      "type": "string",
+      "enum": ["academic", "news", "essay", "technical"]
+    },
+    "word_count": {
+      "type": "integer",
+      "minimum": 300,
+      "maximum": 600
+    },
+    "source_license": {
+      "description": "License of a human text, or LLM-generated for the other categories.",
+      "type": "string",
+      "enum": [
+        "CC-BY-2.0",
+        "CC-BY-2.5",
+        "CC-BY-3.0",
+        "CC-BY-4.0",
+        "CC0-1.0",
+        "Public-Domain",
+        "LLM-generated"
+      ]
+    },
+    "detector": {
+      "type": "string",
+      "enum": ["pangram", "gptzero", "copyleaks", "originality"]
+    },
+    "checked_at": {
+      "description": "UTC time of the check.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "raw_label": {
+      "description": "The detector's label, copied exactly.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "raw_score": {
+      "description": "The displayed number without a percent sign, or null if none is shown. State the unit in notes.",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "screenshot_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "notes": {
+      "description": "Score unit, detector plan or version, and any repeated run. May be empty.",
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "category": { "const": "human" } },
+        "required": ["category"]
+      },
+      "then": {
+        "properties": {
+          "id": { "pattern": "^human-[0-9]{2}$" },
+          "source_license": {
+            "enum": [
+              "CC-BY-2.0",
+              "CC-BY-2.5",
+              "CC-BY-3.0",
+              "CC-BY-4.0",
+              "CC0-1.0",
+              "Public-Domain"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "category": { "const": "llm" } },
+        "required": ["category"]
+      },
+      "then": {
+        "properties": {
+          "id": { "pattern": "^llm-[0-9]{2}$" },
+          "source_license": { "const": "LLM-generated" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "category": { "const": "human_edited_llm" } },
+        "required": ["category"]
+      },
+      "then": {
+        "properties": {
+          "id": { "pattern": "^edited-[0-9]{2}$" },
+          "source_license": { "const": "LLM-generated" }
+        }
+      }
+    }
+  ]
+}
