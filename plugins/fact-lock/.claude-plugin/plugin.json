@@ -1,0 +1,12 @@
+{
+  "name": "fact-lock",
+  "version": "1.0.0",
+  "description": "Compare an original and a rewrite, and fail if numbers, dates, currencies, quotes, links or citations changed.",
+  "author": {
+    "name": "Ghostize",
+    "url": "https://ghostize.com"
+  },
+  "homepage": "https://ghostize.com/developers",
+  "license": "MIT",
+  "keywords": ["writing", "editing", "fact-checking", "citations"]
+}

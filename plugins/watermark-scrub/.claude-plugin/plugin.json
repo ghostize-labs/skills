@@ -1,0 +1,12 @@
+{
+  "name": "watermark-scrub",
+  "version": "1.0.0",
+  "description": "Find and clean invisible Unicode characters without breaking emoji, joiner-dependent scripts or French spacing.",
+  "author": {
+    "name": "Ghostize",
+    "url": "https://ghostize.com"
+  },
+  "homepage": "https://ghostize.com/developers",
+  "license": "MIT",
+  "keywords": ["unicode", "zero-width", "text-cleanup"]
+}

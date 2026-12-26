@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skills:
+    name: Skills (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate JSON manifests
+        run: |
+          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
+          for manifest in plugins/*/.claude-plugin/plugin.json; do
+            python3 -m json.tool "$manifest" > /dev/null
+          done
+
+      - name: Compile scripts
+        run: python3 -m compileall -q plugins
+
+      - name: Run unit tests
+        run: |
+          while IFS= read -r dir; do
+            echo "Testing $dir"
+            python3 -m unittest discover -s "$dir" -v
+          done < <(find plugins -type d -name tests | sort)
+
+      - name: Smoke test ghostize-lint
+        run: |
+          printf 'Rain fell. We waited under the old bridge until the river went quiet.\n' \
+            | python3 plugins/ghostize-lint/skills/ghostize-lint/scripts/ghostize_lint.py - --json
+
+  mcp:
+    name: MCP server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/ghostize-mcp
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: packages/ghostize-mcp/package-lock.json
+
+      - run: npm ci && npm run build

@@ -1,0 +1,36 @@
+{
+  "name": "@ghostize/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for checking writing rhythm, comparing facts between drafts, and removing invisible Unicode. Runs locally unless an API key is set.",
+  "type": "module",
+  "homepage": "https://ghostize.com",
+  "bin": {
+    "ghostize-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "writing",
+    "unicode",
+    "editing"
+  ]
+}

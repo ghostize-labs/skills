@@ -1,0 +1,47 @@
+{
+  "name": "ghostize-skills",
+  "owner": {
+    "name": "Ghostize"
+  },
+  "metadata": {
+    "description": "Local, dependency-free editing checks for AI-assisted writing: fact preservation, invisible Unicode cleanup, prose linting and a pre-publish audit."
+  },
+  "plugins": [
+    {
+      "name": "fact-lock",
+      "source": "./plugins/fact-lock",
+      "description": "Compare an original and a rewrite, and fail if numbers, dates, currencies, quotes, links or citations changed.",
+      "homepage": "https://ghostize.com/developers",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["writing", "editing", "fact-checking", "citations"]
+    },
+    {
+      "name": "watermark-scrub",
+      "source": "./plugins/watermark-scrub",
+      "description": "Find and clean invisible Unicode characters without breaking emoji, joiner-dependent scripts or French spacing.",
+      "homepage": "https://ghostize.com/developers",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["unicode", "zero-width", "text-cleanup"]
+    },
+    {
+      "name": "ghostize-lint",
+      "source": "./plugins/ghostize-lint",
+      "description": "Lint prose for uniform sentence rhythm, repetitive vocabulary and stock AI phrasing.",
+      "homepage": "https://ghostize.com/developers",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["writing", "lint", "style", "readability"]
+    },
+    {
+      "name": "detector-readiness-audit",
+      "source": "./plugins/detector-readiness-audit",
+      "description": "A short pre-publish checklist covering facts, prose quality, disclosure and the limits of AI detectors.",
+      "homepage": "https://ghostize.com/eval",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["writing", "checklist", "ai-detection", "publishing"]
+    }
+  ]
+}

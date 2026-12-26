@@ -1,0 +1,12 @@
+{
+  "name": "ghostize-lint",
+  "version": "1.0.0",
+  "description": "Lint prose for uniform sentence rhythm, repetitive vocabulary and stock AI phrasing.",
+  "author": {
+    "name": "Ghostize",
+    "url": "https://ghostize.com"
+  },
+  "homepage": "https://ghostize.com/developers",
+  "license": "MIT",
+  "keywords": ["writing", "lint", "style", "readability"]
+}

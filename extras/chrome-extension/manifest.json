@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AI Text Cleaner & Rhythm Meter",
+  "version": "0.1.0",
+  "description": "Finds invisible characters and measures sentence rhythm in selected text. Runs on your device.",
+  "homepage_url": "https://ghostize.com",
+  "minimum_chrome_version": "102",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Check selected text",
+    "default_popup": "popup.html"
+  }
+}

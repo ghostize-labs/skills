@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Text Cleaner &amp; Rhythm Meter</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #ffffff;
+        --ink: #14161a;
+        --muted: #565c64;
+        --line: #d5d9de;
+        --control: #7b828b;
+        --signal: #c8281c;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #15171a;
+          --ink: #f1f2f3;
+          --muted: #a8aeb5;
+          --line: #363b41;
+          --control: #7d858e;
+          --signal: #ff7a66;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 22.5rem;
+        margin: 0;
+        padding: 1rem;
+        background: var(--paper);
+        color: var(--ink);
+        font: 0.875rem/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      #reading {
+        min-height: 1.45em;
+        margin-top: 0.25rem;
+        color: var(--muted);
+      }
+
+      #rhythm {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 6rem;
+        margin-top: 1rem;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      #rhythm span {
+        flex: 1 1 0;
+        max-width: 1.5rem;
+        min-height: 2px;
+        background: var(--signal);
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 0.75rem 0 1rem;
+      }
+
+      dl div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+      }
+
+      dt {
+        color: var(--muted);
+        font-size: 0.75rem;
+        line-height: 1.3;
+      }
+
+      dd {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-weight: 700;
+      }
+
+      textarea {
+        display: block;
+        width: 100%;
+        height: 6rem;
+        padding: 0.5rem;
+        resize: vertical;
+        border: 1px solid var(--control);
+        border-radius: 2px;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+      }
+
+      #characters {
+        margin-top: 0.5rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+
+      button {
+        width: 100%;
+        min-height: 2.75rem;
+        margin-top: 0.75rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--ink);
+        border-radius: 2px;
+        background: var(--ink);
+        color: var(--paper);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        border-color: var(--control);
+        background: transparent;
+        color: var(--muted);
+        cursor: default;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 2px;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.5rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        color: var(--ink);
+        text-underline-offset: 0.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sentence rhythm</h1>
+      <p id="reading" role="status">Reading your selection…</p>
+
+      <div id="rhythm" role="img" aria-label="No sentences to show"></div>
+
+      <dl>
+        <div>
+          <dt>Words</dt>
+          <dd id="word-count">0</dd>
+        </div>
+        <div>
+          <dt>Burstiness (CV)</dt>
+          <dd id="burstiness">–</dd>
+        </div>
+        <div>
+          <dt>Invisible characters</dt>
+          <dd id="invisible-count">0</dd>
+        </div>
+      </dl>
+
+      <label for="text">Text</label>
+      <textarea id="text" spellcheck="false" placeholder="Select text on the page, or paste it here"></textarea>
+      <p id="characters"></p>
+
+      <button id="copy" type="button" disabled>Copy cleaned text</button>
+    </main>
+
+    <footer>
+      <span>Runs on your device</span>
+      <a href="https://ghostize.com" target="_blank" rel="noopener noreferrer">ghostize.com</a>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

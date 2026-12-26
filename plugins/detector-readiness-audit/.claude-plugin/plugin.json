@@ -1,0 +1,12 @@
+{
+  "name": "detector-readiness-audit",
+  "version": "1.0.0",
+  "description": "A short pre-publish checklist covering facts, prose quality, disclosure and the limits of AI detectors.",
+  "author": {
+    "name": "Ghostize",
+    "url": "https://ghostize.com"
+  },
+  "homepage": "https://ghostize.com/eval",
+  "license": "MIT",
+  "keywords": ["writing", "checklist", "ai-detection", "publishing"]
+}
