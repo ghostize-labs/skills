@@ -13,6 +13,8 @@ export interface CseConvertResult {
 const NUMERIC_GROUP = /^\d+(?:\s*[-–—,;]\s*\d+)*$/;
 const REF_LABEL = /^\s*(?:\[(\d{1,4})\]\s*|\((\d{1,4})\)\s+|(\d{1,4})[.)]\s+)/;
 const UNKNOWN_DATE = '[date unknown]';
+/** One "Author Year" part longer than this is prose, not a citation. */
+const MAX_CITE_PART = 500;
 
 const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase().trim();
 const sentence = (s: string): string => (s === '' || /[.?!]$/.test(s) ? s : `${s}.`);
@@ -96,16 +98,29 @@ export function convertCseSystem(bodyText: string, referencesInput: string, targ
     if (e.missingFields.length > 0) warnings.add(`Reference ${labels[i] ?? i + 1} is missing: ${e.missingFields.join(', ')}.`);
   });
 
-  const findByAuthor = (authorText: string, year: string, narrative: boolean): number | null => {
+  const people = entries.map((entry, index) => ({
+    entry,
+    index,
+    family: fold(entry.authors[0]?.family ?? inTextAuthor(entry)),
+    inText: fold(inTextAuthor(entry)),
+    year: sourceYear(entry),
+  }));
+  const byYear = new Map<string, typeof people>();
+  for (const person of people) {
+    const year = person.year.slice(0, 4);
+    const group = byYear.get(year);
+    if (group) group.push(person);
+    else byYear.set(year, [person]);
+  }
+
+  const searchAuthor = (authorText: string, year: string, narrative: boolean): number | null => {
     const etAl = /\bet\s+al\b/i.test(authorText);
     const names = authorText.replace(/,?\s*\bet\s+al\b\.?/i, '').split(/\s*(?:,|&|\band\b)\s*/i).map(fold).filter(Boolean);
     const [first, second] = names;
     if (!first) return null;
-    let hits = entries.map((entry, index) => ({ entry, index })).filter(({ entry }) => {
-      const family = fold(entry.authors[0]?.family ?? inTextAuthor(entry));
-      const nameOk = family === first || fold(inTextAuthor(entry)) === fold(authorText) || (narrative && family.endsWith(` ${first}`));
-      return nameOk && sourceYear(entry).slice(0, 4) === year.slice(0, 4);
-    });
+    const wanted = fold(authorText);
+    let hits = (byYear.get(year.slice(0, 4)) ?? []).filter(({ family, inText }) =>
+      family === first || inText === wanted || (narrative && family.endsWith(` ${first}`)));
     const narrow = (test: (e: CitationEntry) => boolean): void => {
       const kept = hits.filter(({ entry }) => test(entry));
       if (hits.length > 1 && kept.length > 0) hits = kept;
@@ -115,11 +130,20 @@ export function convertCseSystem(bodyText: string, referencesInput: string, targ
     if (hits.length > 1) warnings.add(`"${authorText} ${year}" matches ${hits.length} references; left unchanged.`);
     return hits.length === 1 ? hits[0]?.index ?? null : null;
   };
+  const found = new Map<string, number | null>(); // Repeated citations are looked up once.
+  const findByAuthor = (authorText: string, year: string, narrative: boolean): number | null => {
+    const key = `${narrative ? 1 : 0}|${year}|${authorText}`;
+    const known = found.get(key);
+    if (known !== undefined) return known;
+    const index = searchAuthor(authorText, year, narrative);
+    found.set(key, index);
+    return index;
+  };
 
   const resolveNumeric = (inner: string): CitedItem[] | null => {
     const items: CitedItem[] = [];
-    for (const part of inner.split(/\s*[,;]\s*/)) {
-      const bounds = part.split(/\s*[-–—]\s*/).map(Number);
+    for (const part of inner.replace(/\s+/g, '').split(/[,;]/)) {
+      const bounds = part.split(/[-–—]/).map(Number);
       const from = bounds[0] ?? 0;
       const to = bounds[bounds.length - 1] ?? from;
       if (bounds.length > 2 || to < from || to - from > 500) return null;
@@ -134,8 +158,10 @@ export function convertCseSystem(bodyText: string, referencesInput: string, targ
 
   const resolveNamed = (inner: string): CitedItem[] | null => {
     const items: CitedItem[] = [];
-    for (const part of inner.split(/\s*;\s*/)) {
-      const m = /^(.+?),?\s+(\d{4}[a-z]?(?:\s*,\s*\d{4}[a-z]?)*)$/.exec(part.trim());
+    for (const part of inner.split(';')) {
+      const cite = part.trim().replace(/\s{2,}/g, ' ');
+      if (cite.length > MAX_CITE_PART) return null;
+      const m = /^(.+?),?\s+(\d{4}[a-z]?(?:\s*,\s*\d{4}[a-z]?)*)$/.exec(cite);
       if (!m?.[1] || !m[2]) return null;
       for (const year of m[2].split(/\s*,\s*/)) {
         const index = findByAuthor(m[1], year, false);
@@ -212,19 +238,24 @@ export function convertCseSystem(bodyText: string, referencesInput: string, targ
     mapping.push({ oldLabel: oldLabels.get(index) ?? labels[index] ?? String(index + 1), newLabel, key: entry.key });
   });
 
-  let convertedBody = '';
+  const pieces: string[] = [];
+  let lastChar = '';
+  const append = (piece: string): void => {
+    pieces.push(piece);
+    lastChar = piece.slice(-1) || lastChar;
+  };
   let cursor = 0;
   for (const { start, end, items, narrative } of cites) {
     const ids = [...new Set(items.map((i) => i.index))];
     const text = nameYear
       ? ids.map((i) => (narrative ? years.get(i) : newLabels.get(i)) ?? '').join('; ')
       : compressNumbers(ids.map((i) => Number(newLabels.get(i))));
-    convertedBody += bodyText.slice(cursor, start);
-    convertedBody += `${/[^\s([{]$/.test(convertedBody) ? ' ' : ''}(${text})`;
+    append(bodyText.slice(cursor, start));
+    append(`${/[^\s([{]/.test(lastChar) ? ' ' : ''}(${text})`);
     cursor = end;
   }
-  convertedBody += bodyText.slice(cursor);
-  return { system: targetSystem, convertedBody, convertedReferences, mapping, warnings: [...warnings] };
+  append(bodyText.slice(cursor));
+  return { system: targetSystem, convertedBody: pieces.join(''), convertedReferences, mapping, warnings: [...warnings] };
 }
 
 export interface ApaRuleChange { readonly ruleId: string; readonly label: string; readonly severity: 'fixed' | 'review'; readonly explanation: string; }

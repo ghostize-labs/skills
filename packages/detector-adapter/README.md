@@ -100,7 +100,7 @@ if (!facts.ok) {
 
 `verifyFactLock` compares numbers, URLs, DOIs, and quotations. It does not check names, claims, or meaning, so read the rewrite before you use it.
 
-The check matters because rewriting can change facts. One study of 11 commercial humanizers found that they altered 35% to 65% of verifiable facts ([arXiv:2611.00359](https://arxiv.org/abs/2611.00359)).
+The check matters because rewriting can change facts. One study of 11 commercial humanizers found that they altered verifiable facts in 35% to 65% of humanized documents ([arXiv:2611.00359](https://arxiv.org/abs/2611.00359)).
 
 A rewrite is not guaranteed to change a detector's result. Another study found that Pangram 4 caught 98.83% of text across 13 commercial humanizers ([arXiv:2607.27183](https://arxiv.org/abs/2607.27183)). Follow your school's, publisher's, or employer's rules on AI use and disclosure.
 

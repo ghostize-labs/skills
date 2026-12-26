@@ -30,13 +30,17 @@ var makeKey = (authors, year, fallback) => {
 function normalizeDoi(raw) {
   let doi = /10\.\d{4,9}\/[^\s?"“”]+/.exec(raw)?.[0] ?? "";
   const pairs = { ")": "(", "]": "[", "}": "{", ">": "<" };
-  while (doi) {
-    const last = doi.slice(-1);
+  const counts = /* @__PURE__ */ new Map();
+  for (const ch of doi) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  let end = doi.length;
+  for (; end > 0; end--) {
+    const last = doi.charAt(end - 1);
     const open2 = pairs[last];
-    const unbalanced = open2 !== void 0 && doi.split(open2).length < doi.split(last).length;
+    const unbalanced = open2 !== void 0 && (counts.get(open2) ?? 0) < (counts.get(last) ?? 0);
     if (!unbalanced && !/[.,;:!'’]/.test(last)) break;
-    doi = doi.slice(0, -1);
+    counts.set(last, (counts.get(last) ?? 0) - 1);
   }
+  doi = doi.slice(0, end);
   return /^10\.\d{4,9}\/.+/.test(doi) ? doi : "";
 }
 function formatInitials(given) {
@@ -198,6 +202,18 @@ function parseFields(body, macros) {
   }
   return fields;
 }
+function matchBraces(s) {
+  const pairs = /* @__PURE__ */ new Map();
+  const open2 = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "{") open2.push(i);
+    else if (s[i] === "}") {
+      const start = open2.pop();
+      if (start !== void 0) pairs.set(start, i);
+    }
+  }
+  return pairs;
+}
 var BIB_TYPES = /* @__PURE__ */ new Map([
   ["article", "article"],
   ["book", "book"],
@@ -216,9 +232,10 @@ function parseBibTex(input) {
   const entries = [];
   const macros = /* @__PURE__ */ new Map();
   const head = /@(\w+)\s*\{/g;
+  const braces = matchBraces(input);
   for (let m = head.exec(input); m; m = head.exec(input)) {
     const open2 = head.lastIndex - 1;
-    let end = closingBrace(input, open2);
+    let end = braces.get(open2) ?? -1;
     if (end < 0) {
       const next = input.slice(open2).search(/\n\s*@\w+\s*\{/);
       end = next < 0 ? input.length : open2 + next;
@@ -641,6 +658,7 @@ function buildChicagoTurabian(referencesInput, citationOrderKeys, mode = "notes-
 var NUMERIC_GROUP = /^\d+(?:\s*[-–—,;]\s*\d+)*$/;
 var REF_LABEL = /^\s*(?:\[(\d{1,4})\]\s*|\((\d{1,4})\)\s+|(\d{1,4})[.)]\s+)/;
 var UNKNOWN_DATE = "[date unknown]";
+var MAX_CITE_PART = 500;
 var fold = (s) => s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/’/g, "'").toLowerCase().trim();
 var sentence = (s) => s === "" || /[.?!]$/.test(s) ? s : `${s}.`;
 var joinSentences = (parts) => parts.map((p) => sentence(p.trim())).filter(Boolean).join(" ");
@@ -705,16 +723,27 @@ function convertCseSystem(bodyText, referencesInput, targetSystem) {
   entries.forEach((e, i) => {
     if (e.missingFields.length > 0) warnings.add(`Reference ${labels[i] ?? i + 1} is missing: ${e.missingFields.join(", ")}.`);
   });
-  const findByAuthor = (authorText, year, narrative) => {
+  const people = entries.map((entry, index) => ({
+    entry,
+    index,
+    family: fold(entry.authors[0]?.family ?? inTextAuthor(entry)),
+    inText: fold(inTextAuthor(entry)),
+    year: sourceYear(entry)
+  }));
+  const byYear = /* @__PURE__ */ new Map();
+  for (const person of people) {
+    const year = person.year.slice(0, 4);
+    const group = byYear.get(year);
+    if (group) group.push(person);
+    else byYear.set(year, [person]);
+  }
+  const searchAuthor = (authorText, year, narrative) => {
     const etAl = /\bet\s+al\b/i.test(authorText);
     const names = authorText.replace(/,?\s*\bet\s+al\b\.?/i, "").split(/\s*(?:,|&|\band\b)\s*/i).map(fold).filter(Boolean);
     const [first, second] = names;
     if (!first) return null;
-    let hits = entries.map((entry, index) => ({ entry, index })).filter(({ entry }) => {
-      const family = fold(entry.authors[0]?.family ?? inTextAuthor(entry));
-      const nameOk = family === first || fold(inTextAuthor(entry)) === fold(authorText) || narrative && family.endsWith(` ${first}`);
-      return nameOk && sourceYear(entry).slice(0, 4) === year.slice(0, 4);
-    });
+    const wanted = fold(authorText);
+    let hits = (byYear.get(year.slice(0, 4)) ?? []).filter(({ family, inText }) => family === first || inText === wanted || narrative && family.endsWith(` ${first}`));
     const narrow = (test) => {
       const kept = hits.filter(({ entry }) => test(entry));
       if (hits.length > 1 && kept.length > 0) hits = kept;
@@ -724,10 +753,19 @@ function convertCseSystem(bodyText, referencesInput, targetSystem) {
     if (hits.length > 1) warnings.add(`"${authorText} ${year}" matches ${hits.length} references; left unchanged.`);
     return hits.length === 1 ? hits[0]?.index ?? null : null;
   };
+  const found = /* @__PURE__ */ new Map();
+  const findByAuthor = (authorText, year, narrative) => {
+    const key = `${narrative ? 1 : 0}|${year}|${authorText}`;
+    const known = found.get(key);
+    if (known !== void 0) return known;
+    const index = searchAuthor(authorText, year, narrative);
+    found.set(key, index);
+    return index;
+  };
   const resolveNumeric = (inner) => {
     const items = [];
-    for (const part of inner.split(/\s*[,;]\s*/)) {
-      const bounds = part.split(/\s*[-–—]\s*/).map(Number);
+    for (const part of inner.replace(/\s+/g, "").split(/[,;]/)) {
+      const bounds = part.split(/[-–—]/).map(Number);
       const from = bounds[0] ?? 0;
       const to = bounds[bounds.length - 1] ?? from;
       if (bounds.length > 2 || to < from || to - from > 500) return null;
@@ -741,8 +779,10 @@ function convertCseSystem(bodyText, referencesInput, targetSystem) {
   };
   const resolveNamed = (inner) => {
     const items = [];
-    for (const part of inner.split(/\s*;\s*/)) {
-      const m = /^(.+?),?\s+(\d{4}[a-z]?(?:\s*,\s*\d{4}[a-z]?)*)$/.exec(part.trim());
+    for (const part of inner.split(";")) {
+      const cite2 = part.trim().replace(/\s{2,}/g, " ");
+      if (cite2.length > MAX_CITE_PART) return null;
+      const m = /^(.+?),?\s+(\d{4}[a-z]?(?:\s*,\s*\d{4}[a-z]?)*)$/.exec(cite2);
       if (!m?.[1] || !m[2]) return null;
       for (const year of m[2].split(/\s*,\s*/)) {
         const index = findByAuthor(m[1], year, false);
@@ -818,17 +858,22 @@ function convertCseSystem(bodyText, referencesInput, targetSystem) {
     convertedReferences.push(`${nameYear ? "" : `${position + 1}. `}${formatCse(entry, nameYear, year)}`);
     mapping.push({ oldLabel: oldLabels.get(index) ?? labels[index] ?? String(index + 1), newLabel, key: entry.key });
   });
-  let convertedBody = "";
+  const pieces = [];
+  let lastChar = "";
+  const append = (piece) => {
+    pieces.push(piece);
+    lastChar = piece.slice(-1) || lastChar;
+  };
   let cursor = 0;
   for (const { start, end, items, narrative } of cites) {
     const ids = [...new Set(items.map((i) => i.index))];
     const text = nameYear ? ids.map((i) => (narrative ? years.get(i) : newLabels.get(i)) ?? "").join("; ") : compressNumbers(ids.map((i) => Number(newLabels.get(i))));
-    convertedBody += bodyText.slice(cursor, start);
-    convertedBody += `${/[^\s([{]$/.test(convertedBody) ? " " : ""}(${text})`;
+    append(bodyText.slice(cursor, start));
+    append(`${/[^\s([{]/.test(lastChar) ? " " : ""}(${text})`);
     cursor = end;
   }
-  convertedBody += bodyText.slice(cursor);
-  return { system: targetSystem, convertedBody, convertedReferences, mapping, warnings: [...warnings] };
+  append(bodyText.slice(cursor));
+  return { system: targetSystem, convertedBody: pieces.join(""), convertedReferences, mapping, warnings: [...warnings] };
 }
 var DOI_LINK = /(?:\bdoi:?\s*(?:https?:\/\/(?:dx\.|www\.)?doi\.org\/)?|https?:\/\/(?:dx\.|www\.)?doi\.org\/|(?<![\w/.])(?:dx\.)?doi\.org\/)(10\.\d{4,9}\/\S+)/gi;
 var YEAR_MARK = /\((?:\d{4}[a-z]?|n\.d\.|in press)[^)]*\)\.?/i;
@@ -918,7 +963,7 @@ var RTL_SCRIPT_RE = new RegExp("\\p{Script=Arabic}|\\p{Script=Hebrew}", "u");
 var ATTACHED_MARK_RE = new RegExp("\\p{M}|\\p{Emoji_Modifier}", "u");
 var REFERENCE_HEADING_RE = /^[\s#*_]*(?:\d{1,2}\.?\s+)?(?:references|works cited|bibliography|reference list)[\s*_:]*$/i;
 var YEAR_SRC = String.raw`(?:(?:1[5-9]|20)\d{2}[a-z]?(?![\p{L}\p{N}])|n\.d\.)`;
-var NAME_SRC = String.raw`\p{Lu}[\p{L}\p{M}\p{N}'’\-]*`;
+var NAME_SRC = String.raw`\p{Lu}[\p{L}\p{M}\p{N}'’\-]{0,80}`;
 var PARTICLE_SRC = "(?:van|von|der|den|de|del|della|di|da|dos|la|le|al|el|bin|ibn|ter|ten)";
 var GAP_SRC = String.raw`[^\S\n]+`;
 var PERSON_SRC = `(?:${PARTICLE_SRC}${GAP_SRC}){0,3}${NAME_SRC}(?:${GAP_SRC}(?:(?:of|for|on|the)${GAP_SRC}){0,2}${NAME_SRC}){0,7}`;

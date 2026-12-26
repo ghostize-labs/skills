@@ -58,13 +58,17 @@ const makeKey = (authors: readonly CitationAuthor[], year: string, fallback: str
 export function normalizeDoi(raw: string): string {
   let doi = /10\.\d{4,9}\/[^\s?"“”]+/.exec(raw)?.[0] ?? '';
   const pairs: Readonly<Record<string, string>> = { ')': '(', ']': '[', '}': '{', '>': '<' };
-  while (doi) {
-    const last = doi.slice(-1);
+  const counts = new Map<string, number>();
+  for (const ch of doi) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  let end = doi.length;
+  for (; end > 0; end--) {
+    const last = doi.charAt(end - 1);
     const open = pairs[last];
-    const unbalanced = open !== undefined && doi.split(open).length < doi.split(last).length;
+    const unbalanced = open !== undefined && (counts.get(open) ?? 0) < (counts.get(last) ?? 0);
     if (!unbalanced && !/[.,;:!'’]/.test(last)) break;
-    doi = doi.slice(0, -1);
+    counts.set(last, (counts.get(last) ?? 0) - 1);
   }
+  doi = doi.slice(0, end);
   return /^10\.\d{4,9}\/.+/.test(doi) ? doi : '';
 }
 
@@ -215,6 +219,20 @@ function parseFields(body: string, macros: ReadonlyMap<string, string>): Map<str
   return fields;
 }
 
+/** Every "{" with the index of its "}", found in one pass so unterminated entries are not rescanned. */
+function matchBraces(s: string): ReadonlyMap<number, number> {
+  const pairs = new Map<number, number>();
+  const open: number[] = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '{') open.push(i);
+    else if (s[i] === '}') {
+      const start = open.pop();
+      if (start !== undefined) pairs.set(start, i);
+    }
+  }
+  return pairs;
+}
+
 const BIB_TYPES: ReadonlyMap<string, EntryType> = new Map<string, EntryType>([
   ['article', 'article'], ['book', 'book'], ['proceedings', 'book'], ['inproceedings', 'inproceedings'],
   ['conference', 'inproceedings'], ['incollection', 'inproceedings'], ['online', 'webpage'], ['electronic', 'webpage'],
@@ -225,9 +243,10 @@ export function parseBibTex(input: string): readonly CitationEntry[] {
   const entries: CitationEntry[] = [];
   const macros = new Map<string, string>();
   const head = /@(\w+)\s*\{/g;
+  const braces = matchBraces(input);
   for (let m = head.exec(input); m; m = head.exec(input)) {
     const open = head.lastIndex - 1;
-    let end = closingBrace(input, open);
+    let end = braces.get(open) ?? -1;
     if (end < 0) { // unterminated entry: stop at the next one instead of swallowing it
       const next = input.slice(open).search(/\n\s*@\w+\s*\{/);
       end = next < 0 ? input.length : open + next;

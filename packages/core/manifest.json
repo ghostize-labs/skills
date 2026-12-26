@@ -8,13 +8,13 @@
     },
     "integrity/operations.ts": {
       "source": "edge/src/integrity/operations.ts",
-      "sourceSha256": "30e2eaa84284378c4943ea739480bba5561301512e5848fc000dcfe4a61a1a10",
-      "sha256": "0d00510149d30f9557dcf96f6547c4e4f48d881f9f4a0bb12e07b4cd3ba021d2"
+      "sourceSha256": "e2630a6e5f05a3c3b3ef200e1b7d3ee559eff4bb26a1231912c0f88bb3c7e376",
+      "sha256": "022238af8c919ffbd7f32fe26828122b6ac36e7c60d7cf372bc4375d013e8596"
     },
     "lib/tools.ts": {
       "source": "edge/src/lib/tools.ts",
-      "sourceSha256": "3612ccb224b75f06b2cc30fb3738bfb24f1f7b772d3db8a42ae225b3ee35b979",
-      "sha256": "0f8d4e42b213a41ec8ce5e51dca880e5548ccd365e874556b84823c0066609c3",
+      "sourceSha256": "9d8470ff06170c639851a1338c53837df02814b57cc97f4d1944a4e6bd905e09",
+      "sha256": "5c289db9f3cfa2e3e8f405e2dfb84ebeb220db8349ebb4d650e540055dff17e1",
       "exports": [
         "analyzeWatermarks",
         "calculateFalsePositive",
@@ -47,8 +47,8 @@
     },
     "lib/citations-core.ts": {
       "source": "edge/src/lib/citations-core.ts",
-      "sourceSha256": "e1e999f48ef4afa489646e7f0061234d4effd101103c2a1e545288af288c0836",
-      "sha256": "2705f6a7823e8740ae4426c8d3d6cedf08d5c6b4ac583319de2a1390d94a555f",
+      "sourceSha256": "1889395e7155b36eb32890468d89aa38d9a258b9446a1707a59669d93dc09535",
+      "sha256": "cdaf8bd079f897da20c6b31f1dee003efe4acbabc097c61d8be534dea423b6fd",
       "exports": [
         "CitationEntry",
         "formatInitials",
@@ -68,8 +68,8 @@
     },
     "lib/citations-cse-apa.ts": {
       "source": "edge/src/lib/citations-cse-apa.ts",
-      "sourceSha256": "0079e14775c351cbeb7db70268c0e3f933f31e6ccba71a5ea71643a667fc74db",
-      "sha256": "9039e477dd48c6f857a1651224c16c17584cdb0d00786452775fd15e700eeeac",
+      "sourceSha256": "0453f311a088a3d9d976cac494b454820785b75e1c1059084e7d8b44439a6816",
+      "sha256": "308369f69c39b77d50e90364b1d07d916d992617a650be86f6da595937b210f2",
       "exports": [
         "convertCseSystem",
         "CseSystem",

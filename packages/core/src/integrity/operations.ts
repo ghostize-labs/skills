@@ -210,6 +210,72 @@ function boundReferences(references: string): string {
   return bounded;
 }
 
+const MAX_FACT_NUMBERS = 8000;
+const MAX_CITED_NUMBERS = 10_000;
+const MAX_BODY_CITATIONS = 4000;
+/** Cited numbers times the longest reference line: an upper bound on name-year output. */
+const MAX_NAME_YEAR_CHARS = 4_000_000;
+
+/** Counts matches that contain a digit but stops just past `limit`, so a hostile input is not scanned in full. */
+function countUpTo(pattern: RegExp, text: string, limit: number): number {
+  let total = 0;
+  for (const [match] of text.matchAll(pattern)) if (/\d/u.test(match) && ++total > limit) break;
+  return total;
+}
+
+/** How many reference numbers the citation groups stand for once ranges such as 1-20 are expanded. */
+function countCitedNumbers(text: string, group: RegExp): number {
+  let total = 0;
+  for (const [match] of text.matchAll(group)) {
+    for (const part of match.slice(1, -1).split(/[,;]/u)) {
+      const bounds = part.split(/[-–—]/u).map(Number);
+      total += Math.max(0, (bounds[bounds.length - 1] ?? 0) - (bounds[0] ?? 0)) + 1;
+    }
+    if (total > MAX_CITED_NUMBERS) break;
+  }
+  return total;
+}
+
+const BRACKET_GROUP = /\[\d{1,3}(?:\s*[-–,;]\s*\d{1,3})*\]/gu;
+const CSE_GROUP = /[[(]\d{1,4}(?:\s*[-–—,;]\s*\d{1,4})*[\])]/gu;
+
+function boundCitedNumbers(text: string, group: RegExp, fields: string): number {
+  const total = countCitedNumbers(text, group);
+  if (total > MAX_CITED_NUMBERS) {
+    fail(
+      `${fields} cites more than ${count(MAX_CITED_NUMBERS)} reference numbers once ranges such as [1-20] are ` +
+        'expanded. Shorten the ranges or split by section.',
+    );
+  }
+  return total;
+}
+
+function boundFacts(original: string, rewritten: string): void {
+  const both = `${original}\n${rewritten}`;
+  if (countUpTo(/\d+(?:[.,]\d+)*/gu, both, MAX_FACT_NUMBERS) > MAX_FACT_NUMBERS) {
+    fail(
+      `original and rewritten contain more than ${count(MAX_FACT_NUMBERS)} numbers in total. ` +
+        'Split by section, or remove data tables and compare them separately.',
+    );
+  }
+  boundCitedNumbers(both, BRACKET_GROUP, 'original and rewritten together');
+}
+
+function boundCseBody(body: string, references: string, system: CseSystem): void {
+  if (countUpTo(/[[(][^()[\]]*[\])]/gu, body, MAX_BODY_CITATIONS) > MAX_BODY_CITATIONS) {
+    fail(`body has more than ${count(MAX_BODY_CITATIONS)} bracketed citations. Split by section.`);
+  }
+  const cited = boundCitedNumbers(body, CSE_GROUP, 'body');
+  if (system !== 'name-year') return;
+  const longest = references.split('\n').reduce((max, line) => Math.max(max, line.length), 0);
+  if (cited * longest > MAX_NAME_YEAR_CHARS) {
+    fail(
+      `Writing ${count(cited)} citations as names and years would make the text too long. ` +
+        'Put each reference on its own line, or split body by section.',
+    );
+  }
+}
+
 const ANNOTATIONS: OperationAnnotations = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -305,7 +371,10 @@ export const OPERATIONS: readonly Operation[] = [
       altered: listOf(record({ type: STRING, before: STRING, after: STRING })),
       added: listOf(STRING),
     },
-    execute: ({ original, rewritten }) => ({ ...compareFacts(original, rewritten) }),
+    execute: ({ original, rewritten }) => {
+      boundFacts(original, rewritten);
+      return { ...compareFacts(original, rewritten) };
+    },
   }),
 
   define<{ text: string; language: 'en' | 'es' | 'fr' }>({
@@ -535,6 +604,7 @@ export const OPERATIONS: readonly Operation[] = [
       warnings: listOf(STRING),
     },
     execute: ({ body, references, system }) => {
+      boundCseBody(body, references, system);
       const { convertedBody, convertedReferences, mapping, warnings } = convertCseSystem(
         body,
         boundReferences(references),

@@ -31,7 +31,9 @@
   "main": "./extension.js",
   "files": [
     "extension.js",
-    "README.md"
+    "README.md",
+    "assets/icon.png",
+    "LICENSE"
   ],
   "activationEvents": [
     "onLanguage:latex",
@@ -51,5 +53,6 @@
         "category": "IEEE Citations"
       }
     ]
-  }
+  },
+  "icon": "assets/icon.png"
 }

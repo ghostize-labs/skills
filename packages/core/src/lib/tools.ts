@@ -381,7 +381,8 @@ const REFERENCE_HEADING_RE =
   /^[\s#*_]*(?:\d{1,2}\.?\s+)?(?:references|works cited|bibliography|reference list)[\s*_:]*$/i;
 
 const YEAR_SRC = String.raw`(?:(?:1[5-9]|20)\d{2}[a-z]?(?![\p{L}\p{N}])|n\.d\.)`;
-const NAME_SRC = String.raw`\p{Lu}[\p{L}\p{M}\p{N}'’\-]*`;
+// The length cap keeps one endless hyphenated "word" from being rescanned at every hyphen.
+const NAME_SRC = String.raw`\p{Lu}[\p{L}\p{M}\p{N}'’\-]{0,80}`;
 const PARTICLE_SRC = '(?:van|von|der|den|de|del|della|di|da|dos|la|le|al|el|bin|ibn|ter|ten)';
 const GAP_SRC = String.raw`[^\S\n]+`;
 const PERSON_SRC =
@@ -1057,15 +1058,18 @@ function extractFacts(text: string): readonly KeyedFact[] {
     accept: (start: number, end: number) => Range | null,
   ): void => {
     const ranges: Range[] = [];
+    const keys = new Map<string, string>(); // Repeated values are canonicalised once.
     for (const match of masked.matchAll(pattern)) {
       const start = match.index ?? 0;
       const range = accept(start, start + match[0].length);
       if (range === null) continue;
       const value = text.slice(range.start, range.end);
+      const key = keys.get(value) ?? `${type}|${toKey(value)}`;
+      keys.set(value, key);
       facts.push({
         type,
         text: value.replace(/\s+/g, ' '),
-        key: `${type}|${toKey(value)}`,
+        key,
         index: range.start,
       });
       ranges.push(range);
@@ -1182,10 +1186,13 @@ function extractFacts(text: string): readonly KeyedFact[] {
     new RegExp(String.raw`${NUM_SRC}(?:\s${SCALE_SRC}|[KMB]|bn)?(?![\p{L}\p{N}])`, 'gu'),
     quantityKey,
     (start, end) => {
-      const lineStart = text.lastIndexOf('\n', start - 1) + 1;
-      const isListMarker =
-        text.slice(lineStart, start).trim() === '' && /^[.)]\s/.test(text.slice(end, end + 2));
-      return isListMarker ? null : numeric(start, end);
+      if (/^[.)]\s/.test(text.slice(end, end + 2))) {
+        // Walk back over the indent only, so long lines are not rescanned per number.
+        let before = start - 1;
+        while (before >= 0 && text[before] !== '\n' && /\s/.test(text.charAt(before))) before -= 1;
+        if (before < 0 || text[before] === '\n') return null; // List marker.
+      }
+      return numeric(start, end);
     },
   );
 
@@ -1203,11 +1210,11 @@ export function listKeyedFacts(
   }));
 }
 
-function similarity(a: KeyedFact, b: KeyedFact): number {
-  const tokenize = (fact: KeyedFact): readonly string[] =>
-    fact.key.slice(fact.type.length + 1).match(/\p{L}+|\d+(?:\.\d+)?/gu) ?? [];
-  const left = new Set(tokenize(a));
-  const right = new Set(tokenize(b));
+function factTokens(fact: KeyedFact): ReadonlySet<string> {
+  return new Set(fact.key.slice(fact.type.length + 1).match(/\p{L}+|\d+(?:\.\d+)?/gu) ?? []);
+}
+
+function similarity(left: ReadonlySet<string>, right: ReadonlySet<string>): number {
   let shared = 0;
   for (const token of left) if (right.has(token)) shared += 1;
   return shared / Math.max(left.size, right.size, 1);
@@ -1232,14 +1239,16 @@ function pairFacts(
       });
       continue;
     }
-    const options = left.flatMap((before, i) =>
-      right.map((after, j) => ({
+    const rightTokens = right.map(factTokens);
+    const options = left.flatMap((before, i) => {
+      const leftTokens = factTokens(before);
+      return right.map((after, j) => ({
         before,
         after,
-        score: similarity(before, after),
+        score: similarity(leftTokens, rightTokens[j] ?? new Set()),
         gap: Math.abs(i - j),
-      })),
-    );
+      }));
+    });
     options.sort((a, b) => b.score - a.score || a.gap - b.gap);
     for (const option of options) {
       if (pairs.has(option.before) || taken.has(option.after)) continue;
